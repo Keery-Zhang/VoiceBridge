@@ -33,15 +33,20 @@ jobs:
         env:
           VOICEBRIDGE_CI: '1'
         run: |
-          $exe = (Resolve-Path 'out/VoiceBridge-Windows-x64.exe').Path
-          $app = Join-Path $env:RUNNER_TEMP 'voicebridge-clean'
+          $launcher = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'voicebridge-launcher')
+          $exe = Join-Path $launcher.FullName 'VoiceBridge-Windows-x64.exe'
+          Copy-Item -LiteralPath 'out/VoiceBridge-Windows-x64.exe' -Destination $exe
+          $env:LOCALAPPDATA = Join-Path $env:RUNNER_TEMP 'voicebridge-user-local'
+          $app = Join-Path $env:LOCALAPPDATA 'VoiceBridge'
           $report = Join-Path $env:RUNNER_TEMP 'voicebridge-self-test.txt'
           function Invoke-Launcher([string[]]$items) {
             $process = Start-Process -FilePath $exe -ArgumentList $items -PassThru -Wait -WindowStyle Hidden
             if ($process.ExitCode -ne 0) { throw "Launcher exited with code $($process.ExitCode)" }
           }
-          Invoke-Launcher @('--prepare-only', '--data-dir', ('"' + $app + '"'))
-          Invoke-Launcher @('--offline', '--data-dir', ('"' + $app + '"'), '--self-test', ('"' + $report + '"'))
+          Invoke-Launcher @('--prepare-only')
+          if ((Get-ChildItem -LiteralPath $launcher.FullName -Force).Count -ne 1) { throw 'Preparation wrote files beside the EXE.' }
+          if (!(Test-Path -LiteralPath (Join-Path $app 'runtime/dotnet.exe'))) { throw 'Preparation did not use LocalAppData.' }
+          Invoke-Launcher @('--offline', '--self-test', ('"' + $report + '"'))
           Get-Content -LiteralPath $report
           if ((Get-Content -LiteralPath $report -Raw) -notmatch 'packaged engines:.*ready') { throw 'Packaged engine test failed.' }
           $size = (Get-Item -LiteralPath $exe).Length

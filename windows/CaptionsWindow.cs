@@ -31,6 +31,12 @@ sealed partial class CaptionsWindow : Window
         ("Gray", Media.Color.FromRgb(77, 80, 88)),
         ("White", Media.Colors.White),
     ];
+    private static readonly (CaptionWidth Preset, double Width)[] Widths =
+    [
+        (CaptionWidth.Narrow, 640),
+        (CaptionWidth.Standard, 1060),
+        (CaptionWidth.Wide, 1500),
+    ];
     private readonly Border surface = new() { Padding = new Thickness(10, 3, 10, 3) };
     private readonly Media.SolidColorBrush backgroundBrush = new();
     private readonly StackPanel lyrics = new();
@@ -72,6 +78,7 @@ sealed partial class CaptionsWindow : Window
     private int? fullRows;
     private int? compactRows;
     private int? compactTranslationRows;
+    private CaptionWidth? widthPreset;
     private double RowHeight => Math.Ceiling(fontPoints * 96 / 72 * 1.22);
     private double CaptionPadding => surface.Padding.Top + surface.Padding.Bottom;
     private int MinimumRows => showTranslation ? 2 : 1;
@@ -158,8 +165,11 @@ sealed partial class CaptionsWindow : Window
         compactTranslationRows = saved.CompactTranslationRows;
         viewport.VerticalScrollBarVisibility = expanded ? ScrollBarVisibility.Visible : ScrollBarVisibility.Hidden;
         WindowStartupLocation = WindowStartupLocation.Manual;
-        Width = saved.Width is double width && double.IsFinite(width)
-            ? Math.Clamp(width, 300, 5000) : Math.Min(workArea.Width - 32, 1060);
+        double standardWidth = Math.Min(workArea.Width - 32, 1060);
+        Width = saved.Width is double width && double.IsFinite(width) ? Math.Clamp(width, 300, 5000) : standardWidth;
+        widthPreset = Widths.Any(option => option.Preset == saved.WidthPreset) ? saved.WidthPreset :
+            Width == standardWidth ? CaptionWidth.Standard :
+            Widths.Where(option => Math.Abs(option.Width - Width) < 0.5).Select(option => (CaptionWidth?)option.Preset).FirstOrDefault();
         SetDisplayHeight();
         Left = saved.Left is double left && double.IsFinite(left) ? left : workArea.Left + (workArea.Width - Width) / 2;
         Top = saved.Top is double top && double.IsFinite(top) ? top : workArea.Bottom - Height - 36;
@@ -169,6 +179,9 @@ sealed partial class CaptionsWindow : Window
         surface.Child = viewport;
         surface.Background = backgroundBrush;
         var frame = new Grid { ContextMenu = contextMenu };
+        contextMenu.PlacementTarget = frame;
+        contextMenu.Placement = PlacementMode.Custom;
+        contextMenu.CustomPopupPlacementCallback = PlaceMenuAtSide;
         frame.ContextMenuOpening += (_, _) => BuildMenu();
         frame.Children.Add(surface);
         frame.Children.Add(CreateResizeEdge(topEdge: true));
@@ -263,6 +276,25 @@ sealed partial class CaptionsWindow : Window
         return item;
     }
 
+    private static CustomPopupPlacement[] PlaceMenuAtSide(Wpf.Size popup, Wpf.Size target, Wpf.Point offset) =>
+    [
+        new(new Wpf.Point(target.Width + offset.X, offset.Y), PopupPrimaryAxis.Vertical),
+        new(new Wpf.Point(-popup.Width + offset.X, offset.Y), PopupPrimaryAxis.Vertical),
+        new(new Wpf.Point(Math.Max(0, target.Width - popup.Width) + offset.X, offset.Y), PopupPrimaryAxis.Vertical),
+    ];
+
+    private sealed class SideMenuItem : MenuItem
+    {
+        public override void OnApplyTemplate()
+        {
+            base.OnApplyTemplate();
+            if (GetTemplateChild("PART_Popup") is not Popup popup) return;
+            popup.PlacementTarget = this;
+            popup.Placement = PlacementMode.Custom;
+            popup.CustomPopupPlacementCallback = PlaceMenuAtSide;
+        }
+    }
+
     private void BuildMenu()
     {
         contextMenu.Items.Clear();
@@ -270,12 +302,12 @@ sealed partial class CaptionsWindow : Window
         contextMenu.Items.Add(ActionItem(L("Start captions"), () => _ = StartCaptureAsync(), modelReady && session is null));
         contextMenu.Items.Add(ActionItem(L("Stop captions"), () => session?.StopCapture.Cancel(),
             session is not null && !session.StopCapture.IsCancellationRequested));
-        var audio = new MenuItem { Header = L("Audio source") };
+        var audio = new SideMenuItem { Header = L("Audio source") };
         foreach (var (mode, label) in Modes)
         {
             if (mode is CaptureMode.OneMicrophone or CaptureMode.OneApplication)
             {
-                var deviceMenu = new MenuItem { Header = L(label) };
+                var deviceMenu = new SideMenuItem { Header = L(label) };
                 deviceMenu.SubmenuOpened += (_, _) => BuildChoices(deviceMenu, mode);
                 deviceMenu.Items.Add(new MenuItem { Header = L("Finding audio sources…"), IsEnabled = false });
                 audio.Items.Add(deviceMenu);
@@ -291,24 +323,32 @@ sealed partial class CaptionsWindow : Window
             Topmost = !Topmost;
             QueueSettingsSave();
         }));
-        var displayMode = new MenuItem { Header = L("Display mode") };
+        var displayMode = new SideMenuItem { Header = L("Display mode") };
         displayMode.Items.Add(ToggleItem(L("Compact"), !expanded, () => SetExpanded(false)));
         displayMode.Items.Add(ToggleItem(L("Full history"), expanded, () => SetExpanded(true)));
         contextMenu.Items.Add(displayMode);
 
-        var font = new MenuItem { Header = string.Format(L("Font size ({0:0})"), fontPoints) };
+        var font = new SideMenuItem { Header = string.Format(L("Font size ({0:0})"), fontPoints) };
         font.Items.Add(ActionItem(L("Increase"), () => ChangeFont(fontPoints + 2), fontPoints < 60));
         font.Items.Add(ActionItem(L("Decrease"), () => ChangeFont(fontPoints - 2), fontPoints > 12));
         font.Items.Add(ActionItem(L("Restore default"), () => ChangeFont(24)));
         contextMenu.Items.Add(font);
 
-        var width = new MenuItem { Header = L("Caption width") };
-        width.Items.Add(ActionItem(L("Narrow"), () => ChangeWidth(640)));
-        width.Items.Add(ActionItem(L("Standard"), () => ChangeWidth(1060)));
-        width.Items.Add(ActionItem(L("Wide"), () => ChangeWidth(1500)));
+        var width = new SideMenuItem { Header = L("Caption width") };
+        foreach (var option in Widths)
+            width.Items.Add(ToggleItem(L(option.Preset.ToString()), widthPreset == option.Preset,
+                () => ChangeWidth(option.Preset, option.Width)));
+        if (widthPreset is null)
+            width.Items.Add(new MenuItem
+            {
+                Header = string.Format(L("Custom ({0:0})"), Width),
+                IsCheckable = true,
+                IsChecked = true,
+                IsEnabled = false,
+            });
         contextMenu.Items.Add(width);
 
-        var background = new MenuItem { Header = L("Background") };
+        var background = new SideMenuItem { Header = L("Background") };
         for (int index = 0; index < Backgrounds.Length; index++)
         {
             int target = index;
@@ -321,7 +361,7 @@ sealed partial class CaptionsWindow : Window
         }
         contextMenu.Items.Add(background);
         contextMenu.Items.Add(CreateTransparencyItem());
-        var languages = new MenuItem { Header = L("Language") };
+        var languages = new SideMenuItem { Header = L("Language") };
         languages.Items.Add(ToggleItem("English", language == "en", () => SetLanguage("en")));
         languages.Items.Add(ToggleItem("简体中文", language == "zh-CN", () => SetLanguage("zh-CN")));
         contextMenu.Items.Add(languages);
@@ -468,11 +508,12 @@ sealed partial class CaptionsWindow : Window
         QueueSettingsSave();
     }
 
-    private void ChangeWidth(double width)
+    private void ChangeWidth(CaptionWidth preset, double width)
     {
         double center = Left + Width / 2;
         var screen = GetWorkingArea();
-        Width = Math.Min(width, screen.Width - 24);
+        widthPreset = preset;
+        Width = Math.Min(width, screen.Width - 8);
         Left = Math.Clamp(center - Width / 2, screen.Left + 4, screen.Right - Width - 4);
         FollowLatest();
         QueueSettingsSave();
@@ -503,7 +544,8 @@ sealed partial class CaptionsWindow : Window
     private void FitToScreen()
     {
         var screen = GetWorkingArea();
-        Width = Math.Min(Width, screen.Width - 8);
+        double width = widthPreset is CaptionWidth preset ? Widths.First(option => option.Preset == preset).Width : Width;
+        Width = Math.Min(width, screen.Width - 8);
         Height = Math.Min(Height, screen.Height - 8);
         Left = Math.Clamp(Left, screen.Left + 4, screen.Right - Width - 4);
         Top = Math.Clamp(Top, screen.Top + 4, screen.Bottom - Height - 4);
@@ -531,6 +573,7 @@ sealed partial class CaptionsWindow : Window
             Left = Left,
             Top = Top,
             Width = Width,
+            WidthPreset = widthPreset,
             FullRows = fullRows,
             CompactRows = compactRows,
             CompactTranslationRows = compactTranslationRows,
@@ -699,11 +742,15 @@ sealed partial class CaptionsWindow : Window
     internal bool HasRestoredTestSettings() =>
         !Topmost && expanded && !showTranslation && !distinguishSpeakers && fontPoints == 32 && backgroundIndex == 1 &&
         backgroundTransparency == 37.5 && backgroundBrush.Color.A == 159 && language == "zh-CN" &&
-        Width == 830 && Left == 90 && Top == 120 && fullRows == 13 && compactRows == 5 &&
+        Width == 830 && CheckedWidthLabel() == "宽" && Left == 90 && Top == 120 && fullRows == 13 && compactRows == 5 &&
         compactTranslationRows == 8 && VisibleLines == 13;
 
     internal bool HasMigratedBackground(byte expectedAlpha) =>
-        backgroundIndex == 0 && backgroundBrush.Color.A == expectedAlpha;
+        backgroundIndex == 0 && backgroundBrush.Color.A == expectedAlpha && CheckedWidthLabel() == "Custom (830)";
+
+    private string? CheckedWidthLabel() => contextMenu.Items.OfType<MenuItem>()
+        .Single(item => Equals(item.Header, L("Caption width"))).Items.OfType<MenuItem>()
+        .SingleOrDefault(item => item.IsCheckable && item.IsChecked)?.Header as string;
 
     internal string CheckLyricsLayout(Action<string> report, string transcriptPath)
     {
@@ -715,6 +762,20 @@ sealed partial class CaptionsWindow : Window
             throw new InvalidOperationException("Close is not the last context-menu option.");
         if (contextMenu.Items[^2] is not MenuItem { Header: "Save transcript…", IsEnabled: false })
             throw new InvalidOperationException("Saving must be unavailable before any captions arrive.");
+        if (contextMenu.PlacementTarget != Content || contextMenu.Placement != PlacementMode.Custom ||
+            contextMenu.CustomPopupPlacementCallback is not { } placeMenu ||
+            !placeMenu(new Wpf.Size(200, 100), new Wpf.Size(800, 100), new Wpf.Point())
+                .Select(place => place.Point.X).SequenceEqual([800.0, -200.0, 600.0]))
+            throw new InvalidOperationException("The menu does not prefer the right edge and fall back to the left edge.");
+        if (CheckedWidthLabel() != "Standard")
+            throw new InvalidOperationException("The default width preset was not checked.");
+        foreach (var option in Widths)
+        {
+            ChangeWidth(option.Preset, option.Width);
+            BuildMenu();
+            if (CheckedWidthLabel() != option.Preset.ToString())
+                throw new InvalidOperationException("The selected width preset was not checked.");
+        }
         SetLanguage("zh-CN");
         BuildMenu();
         if (contextMenu.Items[^1] is not MenuItem { Header: "关闭" })
@@ -820,7 +881,7 @@ sealed partial class CaptionsWindow : Window
         if (File.ReadAllText(transcriptPath, Encoding.UTF8) != expectedText)
             throw new InvalidOperationException("The saved transcript did not include the current English and hidden Chinese text.");
         Close();
-        return "floating lyrics UI: bilingual menus, UTF-8 transcript export, transparency and draggable heights passed";
+        return "floating lyrics UI: bilingual menus, side placement, checked widths, UTF-8 export, transparency and draggable heights passed";
     }
 
     private void CheckDisplayModeMenu(bool fullText)

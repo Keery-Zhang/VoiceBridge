@@ -35,6 +35,7 @@ sealed partial class CaptionsWindow
         ["Narrow"] = "窄",
         ["Standard"] = "标准",
         ["Wide"] = "宽",
+        ["Custom ({0:0})"] = "自定义（{0:0}）",
         ["Background"] = "背景",
         ["Save transcript…"] = "保存字幕…",
         ["Save transcript"] = "保存字幕",

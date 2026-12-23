@@ -132,12 +132,6 @@ func (a asset) prepare(ctx context.Context, client *http.Client, root string) er
 	if !strings.HasPrefix(a.URL, "https://") {
 		return errors.New("dependency URL must use HTTPS")
 	}
-	file, err := os.CreateTemp(root, ".voicebridge-download-")
-	if err != nil {
-		return err
-	}
-	defer os.Remove(file.Name())
-	defer file.Close()
 	request, err := http.NewRequestWithContext(ctx, "GET", a.URL, nil)
 	if err != nil {
 		return err
@@ -150,6 +144,16 @@ func (a asset) prepare(ctx context.Context, client *http.Client, root string) er
 	if response.StatusCode != http.StatusOK {
 		return fmt.Errorf("download returned HTTP %d", response.StatusCode)
 	}
+	return a.installVerified(root, response.Body)
+}
+
+func (a asset) installVerified(root string, source io.Reader) error {
+	file, err := os.CreateTemp(root, ".voicebridge-download-")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(file.Name())
+	defer file.Close()
 	algo, want, ok := strings.Cut(a.Checksum, ":")
 	var digest hash.Hash
 	switch algo {
@@ -161,12 +165,12 @@ func (a asset) prepare(ctx context.Context, client *http.Client, root string) er
 	if !ok || digest == nil || len(want) != digest.Size()*2 {
 		return errors.New("dependency has an invalid checksum")
 	}
-	count, err := io.Copy(io.MultiWriter(file, digest), io.LimitReader(response.Body, 1<<30))
+	count, err := io.Copy(io.MultiWriter(file, digest), io.LimitReader(source, 1<<30))
 	if err != nil {
 		return err
 	}
 	if !strings.EqualFold(hex.EncodeToString(digest.Sum(nil)), want) {
-		return errors.New("download checksum did not match the release manifest")
+		return errors.New("file checksum did not match the release manifest")
 	}
 	if _, err := file.Seek(0, io.SeekStart); err != nil {
 		return err

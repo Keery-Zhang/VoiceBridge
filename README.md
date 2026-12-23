@@ -1,14 +1,18 @@
+<a name="readme-en"></a>
+
 # VoiceBridge
+
+[简体中文](README.zh-CN.md#readme-zh)
 
 VoiceBridge provides offline English captions and Simplified Chinese translation. The private Windows preview is for invited collaborators.
 
 ## Windows
 
-Download `VoiceBridge-Windows-x64.exe` from the private GitHub Releases page. Keep it in a writable folder and run it. An ordinary Windows 11 x64 computer does not need Node.js, .NET, npm, or Visual Studio preinstalled.
+Download `VoiceBridge-Windows-x64.exe` from [GitHub Releases](https://github.com/Keery-Zhang/VoiceBridge/releases) and run it. An ordinary Windows 11 x64 computer does not need Node.js, .NET, npm, or Visual Studio preinstalled.
 
-On first launch VoiceBridge verifies and downloads missing components into the local `runtime/` and `engine/` folders, then launches the caption window. A read-only location uses your profile's VoiceBridge folder. Running the same EXE again retries missing components and keeps completed ones. After preparation, captions and translations work offline.
+VoiceBridge stores its runtime, models, and settings in `%LOCALAPPDATA%\VoiceBridge`. On first launch it downloads and verifies missing components before opening the caption window. On upgrade it copies settings and reuses checksum-verified model files from an earlier installation beside the EXE or under `%APPDATA%\VoiceBridge`. Existing files in those folders are left in place. Running the EXE again retries missing components. After preparation, captions and translations work offline.
 
-Right-click the caption strip for audio source, appearance, transcript export, and language. English is the default. Choose **Language → 简体中文** to switch. The chosen language is saved with the other caption settings.
+Right-click the caption strip for audio source, appearance, transcript export, and language. Menus open on the right when space permits. The current width preset is checked. English is the default. Choose **Language → 简体中文** to switch. The chosen language is saved with the other caption settings.
 
 For one browser tab, choose **Audio source → One browser tab**. In Edge or Chrome, open the VoiceBridge permission page, start sharing, select the target tab, and enable its audio. Captions remain in VoiceBridge. Stop the browser sharing session to revoke capture. The single-tab mode uses the browser's permission dialog.
 
@@ -22,7 +26,7 @@ From an x64 Windows environment with .NET SDK 10 and Go 1.26 available:
 
 The build creates one Windows executable in `out/`. GitHub Actions builds and tests it on pull requests. Pushing a build tag such as `build-v0.1.0` requests a private prerelease tagged `v0.1.0` after the Windows test passes.
 
-The automated smoke test starts from an empty app folder and prepares the verified assets. It then uses `--offline` to require an existing complete cache and checks real engine startup, bilingual menus, settings, and transcript export. Microphone, playback and single-tab consent require a separate actual-device check. The test has no API key requirement.
+The automated smoke test prepares a clean per-user data folder and checks that the EXE folder stays clean. It then uses `--offline` to require an existing complete cache and checks real engine startup, bilingual menus, settings, and transcript export. Microphone, playback and single-tab consent require a separate actual-device check. The test has no API key requirement.
 
 ## macOS
 

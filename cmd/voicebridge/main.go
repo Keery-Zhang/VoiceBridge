@@ -45,19 +45,13 @@ func run() error {
 		fmt.Println(version)
 		return nil
 	}
-	if *root == "" {
-		location, err := os.Executable()
+	useProfile := *root == ""
+	if useProfile {
+		location, err := os.UserCacheDir()
 		if err != nil {
-			return err
+			return fmt.Errorf("find the local application data directory: %w", err)
 		}
-		*root = filepath.Dir(location)
-		if !writable(*root) {
-			location, err := os.UserConfigDir()
-			if err != nil {
-				return err
-			}
-			*root = filepath.Join(location, "VoiceBridge")
-		}
+		*root = filepath.Join(location, "VoiceBridge")
 	}
 	base, err := filepath.Abs(*root)
 	if err != nil {
@@ -84,9 +78,16 @@ func run() error {
 	if manifest.Schema != 1 || manifest.Platform != "windows-amd64" {
 		return errors.New("the embedded dependency manifest is not compatible")
 	}
+	var legacy []string
+	if useProfile {
+		legacy = legacyInstallations(base)
+		if err := migrateSettings(base, legacy); err != nil {
+			return fmt.Errorf("migrate VoiceBridge settings: %w", err)
+		}
+	}
 	var pending []asset
 	for _, entry := range manifest.Assets {
-		if !entry.installed(base) {
+		if !entry.installed(base) && !entry.reuseLocalFile(base, legacy) {
 			pending = append(pending, entry)
 		}
 	}
@@ -132,16 +133,6 @@ func dependencyClient() *http.Client {
 			return nil
 		},
 	}
-}
-
-func writable(directory string) bool {
-	probe, err := os.CreateTemp(directory, ".voicebridge-access-")
-	if err != nil {
-		return false
-	}
-	probe.Close()
-	os.Remove(probe.Name())
-	return true
 }
 
 func installApplication(root string) error {

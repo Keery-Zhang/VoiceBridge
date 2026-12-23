@@ -2,6 +2,8 @@ using System.Text.Json;
 
 namespace LiveCaptions;
 
+enum CaptionWidth { Narrow, Standard, Wide }
+
 sealed class CaptionSettings
 {
     public bool FullText { get; init; }
@@ -15,6 +17,7 @@ sealed class CaptionSettings
     public double? Left { get; init; }
     public double? Top { get; init; }
     public double? Width { get; init; }
+    public CaptionWidth? WidthPreset { get; init; }
     public int? FullRows { get; init; }
     public int? CompactRows { get; init; }
     public int? CompactTranslationRows { get; init; }

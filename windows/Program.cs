@@ -28,7 +28,7 @@ static class Program
                 FullText = true, Topmost = false, ShowTranslation = false, FontPoints = 32,
                 DistinguishSpeakers = false, BackgroundIndex = 1, BackgroundTransparency = 37.5,
                 Language = "zh-CN",
-                Width = 830, Left = 90, Top = 120,
+                Width = 830, WidthPreset = CaptionWidth.Wide, Left = 90, Top = 120,
                 FullRows = 13, CompactRows = 5, CompactTranslationRows = 8,
             };
             if (!saved.Save(settingsPath)) throw new IOException("Test preferences could not be saved.");
@@ -37,14 +37,14 @@ static class Program
             restored.Close();
             foreach (var (index, expectedAlpha) in new (int, byte)[] { (3, 0), (4, 162) })
             {
-                if (!new CaptionSettings { BackgroundIndex = index }.Save(settingsPath))
+                if (!new CaptionSettings { BackgroundIndex = index, Width = 830 }.Save(settingsPath))
                     throw new IOException("Legacy test preferences could not be saved.");
                 var legacy = new CaptionsWindow(testMode: true, settingsFile: settingsPath);
                 if (!legacy.HasMigratedBackground(expectedAlpha))
                     throw new InvalidOperationException("Legacy transparency settings could not be restored.");
                 legacy.Close();
             }
-            results.Add("settings: transparency, legacy appearance, position and independent display heights restored");
+            results.Add("settings: transparency, legacy appearance, position, width and independent display heights restored");
             SynchronizationContext.SetSynchronizationContext(null);
             var segmenter = new Segmenter();
             var previews = new List<CaptionPreview>();
