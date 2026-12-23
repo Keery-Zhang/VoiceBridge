@@ -3,14 +3,19 @@ import AVFoundation
 import UniformTypeIdentifiers
 
 private final class CaptionPanel: NSPanel {
+    var makeMenu: (() -> NSMenu)?
     override var canBecomeKey: Bool { true }
+
+    override func sendEvent(_ event: NSEvent) {
+        if event.type == .rightMouseDown, let view = contentView, let menu = makeMenu?() {
+            NSMenu.popUpContextMenu(menu, with: event, for: view)
+            return
+        }
+        super.sendEvent(event)
+    }
 }
 
 private final class CaptionTextView: NSTextView {
-    var makeMenu: (() -> NSMenu)?
-
-    override func menu(for event: NSEvent) -> NSMenu? { makeMenu?() }
-
     override func mouseDown(with event: NSEvent) {
         guard let window else { return }
         window.performDrag(with: event)
@@ -74,10 +79,13 @@ private final class CaptionApp: NSObject, NSApplicationDelegate, NSWindowDelegat
         panel.isOpaque = false
         panel.hasShadow = false
         panel.hidesOnDeactivate = false
+        panel.isMovableByWindowBackground = true
         panel.minSize = NSSize(width: 220, height: 48)
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+        panel.makeMenu = { [weak self] in self?.menu() ?? NSMenu() }
         scroll.drawsBackground = false
-        scroll.autohidesScrollers = true
+        scroll.autohidesScrollers = false
+        scroll.scrollerStyle = .legacy
         text.isEditable = false
         text.isSelectable = false
         text.drawsBackground = false
@@ -86,7 +94,6 @@ private final class CaptionApp: NSObject, NSApplicationDelegate, NSWindowDelegat
         text.autoresizingMask = [.width]
         text.textContainer?.widthTracksTextView = true
         text.textContainerInset = NSSize(width: 8, height: 5)
-        text.makeMenu = { [weak self] in self?.menu() ?? NSMenu() }
         scroll.documentView = text
         panel.contentView = scroll
         if let position = settings.string(forKey: "windowFrame"),
