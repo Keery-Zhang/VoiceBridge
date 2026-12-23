@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>单个网页 · 本地字幕</title>
+  <style>
+    :root { color-scheme: dark; font-family: "Segoe UI", "Microsoft YaHei", sans-serif; background: #11151c; color: #f1f5fa; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 1080px; margin: 0 auto; padding: clamp(20px, 5vw, 64px); }
+    h1 { margin: 0 0 24px; font-size: clamp(28px, 5vw, 48px); letter-spacing: -.04em; }
+    .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+    label { display: grid; gap: 7px; color: #b6c4d2; font-size: 14px; }
+    select, button { font: inherit; min-height: 44px; border-radius: 8px; padding: 8px 12px; border: 1px solid #455364; background: #1a2430; color: #f1f5fa; }
+    button { cursor: pointer; }
+    button:disabled { opacity: .48; cursor: default; }
+    button.primary { background: #a6ede1; border-color: #a6ede1; color: #102522; font-weight: 700; }
+    :focus-visible { outline: 3px solid #a6ede1; outline-offset: 3px; }
+    #status { color: #b6c4d2; min-height: 1.5em; margin: 16px 0; }
+    .panels { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    section { min-width: 0; background: #19212c; border: 1px solid #364557; border-radius: 12px; padding: 18px; }
+    h2 { margin: 0 0 12px; color: #b6c4d2; font-size: .9rem; }
+    .caption { margin: 0; height: min(40vh, 340px); min-height: 120px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: clamp(18px, 2.5vw, 25px); line-height: 1.55; }
+    #translation { color: #a6ede1; }
+    .help { color: #b6c4d2; font-size: .88rem; line-height: 1.65; }
+    @media (max-width: 640px) { .panels { grid-template-columns: 1fr; } .caption { height: 22vh; } }
+  </style>
+  <script type="module" src="/captions.js"></script>
+</head>
+<body>
+  <main>
+    <h1>单个网页 · 本地字幕</h1>
+    <div class="controls">
+      <button id="start" class="primary" disabled>开始字幕</button>
+      <button id="stop" disabled>停止</button>
+    </div>
+    <p id="status" role="status">正在检查本地服务…</p>
+    <p class="help">请选择要转写的浏览器标签页，并勾选共享标签页音频。字幕显示在桌面窗口。关掉此页面即可结束网页采集。</p>
+  </main>
+</body>
+</html>

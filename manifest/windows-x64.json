@@ -1,0 +1,720 @@
+{
+  "schema": 1,
+  "platform": "windows-amd64",
+  "assets": [
+    {
+      "id": "dotnet-runtime-10.0.16",
+      "url": "https://builds.dotnet.microsoft.com/dotnet/Runtime/10.0.16/dotnet-runtime-10.0.16-win-x64.zip",
+      "checksum": "sha512:49d59abed15d08c1369a9b8b4441dc472ef95a915d38c0c1090d0b2d6b5fa9e430cf4e6a410629afeab54dac4b3b0d102ebcdc07ae3930f5954dcf8fe0c30858",
+      "archive": "zip",
+      "target": "runtime",
+      "marker": "runtime/dotnet.exe"
+    },
+    {
+      "id": "dotnet-desktop-10.0.16",
+      "url": "https://builds.dotnet.microsoft.com/dotnet/WindowsDesktop/10.0.16/windowsdesktop-runtime-10.0.16-win-x64.zip",
+      "checksum": "sha512:081637c3a6da892d79d44b7590bbfb5d773788999b91b56dc3a944bc292f5c52a158861b3d71f685037702604aec89e48b2d938407d44b582eb80513de361a76",
+      "archive": "zip",
+      "target": "runtime",
+      "marker": "runtime/shared/Microsoft.WindowsDesktop.App/10.0.16/PresentationFramework.dll"
+    },
+    {
+      "id": "node-24.15.0",
+      "url": "https://nodejs.org/dist/v24.15.0/node-v24.15.0-win-x64.zip",
+      "checksum": "sha256:cc5149eabd53779ce1e7bdc5401643622d0c7e6800ade18928a767e940bb0e62",
+      "archive": "zip",
+      "prefix": "node-v24.15.0-win-x64/",
+      "target": "engine",
+      "include": [
+        "node.exe",
+        "LICENSE",
+        "README.md"
+      ],
+      "marker": "engine/node.exe"
+    },
+    {
+      "id": "pyannote-segmentation",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-segmentation-models/sherpa-onnx-pyannote-segmentation-3-0.tar.bz2",
+      "checksum": "sha256:24615ee884c897d9d2ba09bb4d30da6bb1b15e685065962db5b02e76e4996488",
+      "archive": "tar.bz2",
+      "prefix": "sherpa-onnx-pyannote-segmentation-3-0/",
+      "target": "engine/speaker-models",
+      "rename": {
+        "model.onnx": "speaker-segmentation.onnx",
+        "LICENSE": "Segmentation-LICENSE.txt"
+      },
+      "marker": "engine/speaker-models/speaker-segmentation.onnx"
+    },
+    {
+      "id": "campplus-embedding",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/3dspeaker_speech_campplus_sv_zh_en_16k-common_advanced.onnx",
+      "checksum": "sha256:53cab20ba8f2eb2f6e2d89ecc18e88ef3222169b61b4419cbc13666744a4574b",
+      "target": "engine/speaker-models/speaker-embedding.onnx"
+    },
+    {
+      "id": "whisper-base.en/config.json",
+      "url": "https://huggingface.co/Xenova/whisper-base.en/resolve/95bf40a508535962c6483ead40270b2e32267508/config.json",
+      "checksum": "sha256:5c390f2c6ba84ddeb7e362cd8b2123832911407850174e64d7081ccc36df2d64",
+      "target": "engine/model-cache/Xenova/whisper-base.en/config.json"
+    },
+    {
+      "id": "whisper-base.en/generation_config.json",
+      "url": "https://huggingface.co/Xenova/whisper-base.en/resolve/95bf40a508535962c6483ead40270b2e32267508/generation_config.json",
+      "checksum": "sha256:1e57ed56ad1bd7f08a49ece7fe7daada674573805a35f8bdbbe68380aab5b1ee",
+      "target": "engine/model-cache/Xenova/whisper-base.en/generation_config.json"
+    },
+    {
+      "id": "whisper-base.en/preprocessor_config.json",
+      "url": "https://huggingface.co/Xenova/whisper-base.en/resolve/95bf40a508535962c6483ead40270b2e32267508/preprocessor_config.json",
+      "checksum": "sha256:a6a76d28c93edb273669eb9e0b0636a2bddbb1272c3261e47b7ca6dfdbac1b8d",
+      "target": "engine/model-cache/Xenova/whisper-base.en/preprocessor_config.json"
+    },
+    {
+      "id": "whisper-base.en/tokenizer.json",
+      "url": "https://huggingface.co/Xenova/whisper-base.en/resolve/95bf40a508535962c6483ead40270b2e32267508/tokenizer.json",
+      "checksum": "sha256:c6ee8f089220a5b1188f6426456772572671c6141ae007eecb83c6a8349f5deb",
+      "target": "engine/model-cache/Xenova/whisper-base.en/tokenizer.json"
+    },
+    {
+      "id": "whisper-base.en/tokenizer_config.json",
+      "url": "https://huggingface.co/Xenova/whisper-base.en/resolve/95bf40a508535962c6483ead40270b2e32267508/tokenizer_config.json",
+      "checksum": "sha256:e082c1ad251541bf277967a703252cddd4bb37a71a43737e03d050c22ec08238",
+      "target": "engine/model-cache/Xenova/whisper-base.en/tokenizer_config.json"
+    },
+    {
+      "id": "whisper-base.en/onnx/decoder_model_merged_quantized.onnx",
+      "url": "https://huggingface.co/Xenova/whisper-base.en/resolve/95bf40a508535962c6483ead40270b2e32267508/onnx/decoder_model_merged_quantized.onnx",
+      "checksum": "sha256:a25afc5858a20aabb7652cb2d555996ebe10691a69bbdb423d5073d52f060325",
+      "target": "engine/model-cache/Xenova/whisper-base.en/onnx/decoder_model_merged_quantized.onnx"
+    },
+    {
+      "id": "whisper-base.en/onnx/encoder_model_quantized.onnx",
+      "url": "https://huggingface.co/Xenova/whisper-base.en/resolve/95bf40a508535962c6483ead40270b2e32267508/onnx/encoder_model_quantized.onnx",
+      "checksum": "sha256:d0d4e59e2842617b39787cece73d7e8f76f99b1697d3386c0e682eca2269f4a1",
+      "target": "engine/model-cache/Xenova/whisper-base.en/onnx/encoder_model_quantized.onnx"
+    },
+    {
+      "id": "opus-mt-en-zh/config.json",
+      "url": "https://huggingface.co/Xenova/opus-mt-en-zh/resolve/046f55aec303cdee3e0318604406d4df20f1e8ea/config.json",
+      "checksum": "sha256:4727d1229a04f95bf6f39abf949d8080615433d99d6ebd85f81c09edd247d5fa",
+      "target": "engine/model-cache/Xenova/opus-mt-en-zh/config.json"
+    },
+    {
+      "id": "opus-mt-en-zh/generation_config.json",
+      "url": "https://huggingface.co/Xenova/opus-mt-en-zh/resolve/046f55aec303cdee3e0318604406d4df20f1e8ea/generation_config.json",
+      "checksum": "sha256:b743baabb7da4c1a2f19fe558bd6b4c0c7c3b0762fcb5ca7a48fe5a2c2219803",
+      "target": "engine/model-cache/Xenova/opus-mt-en-zh/generation_config.json"
+    },
+    {
+      "id": "opus-mt-en-zh/tokenizer.json",
+      "url": "https://huggingface.co/Xenova/opus-mt-en-zh/resolve/046f55aec303cdee3e0318604406d4df20f1e8ea/tokenizer.json",
+      "checksum": "sha256:d0c7da27056e8f42adce9e76d8e792e5daa64e15f5acd2e7aabf0121877dd4c1",
+      "target": "engine/model-cache/Xenova/opus-mt-en-zh/tokenizer.json"
+    },
+    {
+      "id": "opus-mt-en-zh/tokenizer_config.json",
+      "url": "https://huggingface.co/Xenova/opus-mt-en-zh/resolve/046f55aec303cdee3e0318604406d4df20f1e8ea/tokenizer_config.json",
+      "checksum": "sha256:a914596e6bff113a8428d4793b586da87cd0b95697a0e72aba90cc1d95858481",
+      "target": "engine/model-cache/Xenova/opus-mt-en-zh/tokenizer_config.json"
+    },
+    {
+      "id": "opus-mt-en-zh/onnx/decoder_model_merged_quantized.onnx",
+      "url": "https://huggingface.co/Xenova/opus-mt-en-zh/resolve/046f55aec303cdee3e0318604406d4df20f1e8ea/onnx/decoder_model_merged_quantized.onnx",
+      "checksum": "sha256:023be4f841f4c47cd65fffcbaa81c0d99d7f7e0138f7ba0e03fa220a4e688aff",
+      "target": "engine/model-cache/Xenova/opus-mt-en-zh/onnx/decoder_model_merged_quantized.onnx"
+    },
+    {
+      "id": "opus-mt-en-zh/onnx/encoder_model_quantized.onnx",
+      "url": "https://huggingface.co/Xenova/opus-mt-en-zh/resolve/046f55aec303cdee3e0318604406d4df20f1e8ea/onnx/encoder_model_quantized.onnx",
+      "checksum": "sha256:d3b7912bf6a9bd27e4c074c2df91d4ff3d5b4bc5f7f6c8d7cc9c805c98fbafee",
+      "target": "engine/model-cache/Xenova/opus-mt-en-zh/onnx/encoder_model_quantized.onnx"
+    },
+    {
+      "id": "sherpa-onnx-streaming-zipformer-en-2023-06-26/encoder.onnx",
+      "url": "https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-26/resolve/672fbf1b30579d6585301139bb363f42a0ad4a24/encoder-epoch-99-avg-1-chunk-16-left-128.int8.onnx",
+      "checksum": "sha256:563fde436d16cf7607cf408cd6b30909819d03162652ef389c2450ced3f45ac1",
+      "target": "engine/streaming-model/encoder.onnx"
+    },
+    {
+      "id": "sherpa-onnx-streaming-zipformer-en-2023-06-26/decoder.onnx",
+      "url": "https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-26/resolve/672fbf1b30579d6585301139bb363f42a0ad4a24/decoder-epoch-99-avg-1-chunk-16-left-128.onnx",
+      "checksum": "sha256:7bf787f90b194b307e5a4ad6a34fadb4e748304c35f78a8d66358a05b13ee6ef",
+      "target": "engine/streaming-model/decoder.onnx"
+    },
+    {
+      "id": "sherpa-onnx-streaming-zipformer-en-2023-06-26/joiner.onnx",
+      "url": "https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-26/resolve/672fbf1b30579d6585301139bb363f42a0ad4a24/joiner-epoch-99-avg-1-chunk-16-left-128.int8.onnx",
+      "checksum": "sha256:d944208d660d67c8d72cd2acaeac971fa5ceb8c80e76c1968148846fedd6e297",
+      "target": "engine/streaming-model/joiner.onnx"
+    },
+    {
+      "id": "sherpa-onnx-streaming-zipformer-en-2023-06-26/tokens.txt",
+      "url": "https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-26/resolve/672fbf1b30579d6585301139bb363f42a0ad4a24/tokens.txt",
+      "checksum": "sha256:49e3c2646595fd907228b3c6787069658f67b17377c60aeb8619c4551b2316fb",
+      "target": "engine/streaming-model/tokens.txt"
+    },
+    {
+      "id": "engine/node_modules/@huggingface/jinja@0.5.13",
+      "url": "https://registry.npmjs.org/@huggingface/jinja/-/jinja-0.5.13.tgz",
+      "checksum": "sha512:8ccd7b32a162972d62c93ff52c3debe70f3f0998b26a9541d3eeef3b0e3c3df56dcf22ac5d2b661c4e23553c83003d394eabf7ba7d71ad2f482d4535ba040061",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/@huggingface/jinja",
+      "marker": "engine/node_modules/@huggingface/jinja/package.json"
+    },
+    {
+      "id": "engine/node_modules/@huggingface/transformers@3.8.1",
+      "url": "https://registry.npmjs.org/@huggingface/transformers/-/transformers-3.8.1.tgz",
+      "checksum": "sha512:b6c4e4e33563226a9daa34bcfc0399836c8d2ddd73f52e6ffbba143e95da6ac0d1c040e107ec678252b593971a776ea52f9fd921a791120596cb46ecf72f693c",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/@huggingface/transformers",
+      "marker": "engine/node_modules/@huggingface/transformers/package.json"
+    },
+    {
+      "id": "engine/node_modules/@huggingface/transformers/node_modules/onnxruntime-common@1.22.0-dev.20250409-89f8206ba4",
+      "url": "https://registry.npmjs.org/onnxruntime-common/-/onnxruntime-common-1.22.0-dev.20250409-89f8206ba4.tgz",
+      "checksum": "sha512:bc324c91f09f6f46f503cdfaae01e3f8e46e65fe01e3e71cd9b01242da5ea092ee7ae15ce43b98c23219501ad2bf1fdf3b922b2e32f3fa84eb077a5c1a5868bd",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/@huggingface/transformers/node_modules/onnxruntime-common",
+      "marker": "engine/node_modules/@huggingface/transformers/node_modules/onnxruntime-common/package.json"
+    },
+    {
+      "id": "engine/node_modules/@huggingface/transformers/node_modules/onnxruntime-web@1.22.0-dev.20250409-89f8206ba4",
+      "url": "https://registry.npmjs.org/onnxruntime-web/-/onnxruntime-web-1.22.0-dev.20250409-89f8206ba4.tgz",
+      "checksum": "sha512:d2e4bbe8e3e01f485608fac52a52fc918555edc90ceedff7e877db828170e8d7740995556d00b83e4ad1f26057f0bb4d50564edb921006a5761f1da1a371656d",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/@huggingface/transformers/node_modules/onnxruntime-web",
+      "marker": "engine/node_modules/@huggingface/transformers/node_modules/onnxruntime-web/package.json"
+    },
+    {
+      "id": "engine/node_modules/@img/colour@1.1.0",
+      "url": "https://registry.npmjs.org/@img/colour/-/colour-1.1.0.tgz",
+      "checksum": "sha512:4ddefaabb8f9ee8fed2d57604bbe3a7180117d2cb193c8847d1c5ec0bf61e0e3336216d6e1301ca69974993e1ecaa5dd761e8bfe3c2833be66a3b8b16bfa4279",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/@img/colour",
+      "marker": "engine/node_modules/@img/colour/package.json"
+    },
+    {
+      "id": "engine/node_modules/@img/sharp-win32-x64@0.34.5",
+      "url": "https://registry.npmjs.org/@img/sharp-win32-x64/-/sharp-win32-x64-0.34.5.tgz",
+      "checksum": "sha512:fb6f5832ca98dbff5e144896f777aa5a7b8b71672e7e8c177b0c123484fa53065d5140ab337a058cc587fd9ebf4cc99be219457a799f0156e959eba9da3af20b",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/@img/sharp-win32-x64",
+      "marker": "engine/node_modules/@img/sharp-win32-x64/package.json"
+    },
+    {
+      "id": "engine/node_modules/@isaacs/fs-minipass@4.0.1",
+      "url": "https://registry.npmjs.org/@isaacs/fs-minipass/-/fs-minipass-4.0.1.tgz",
+      "checksum": "sha512:c209bd1219768e97aa3f7cf0ffb9a8de4447169e4c10386a01dc32d5f4c69070309e418e56c829bd084bf01e67d6a95bd358d5de7fdb23465f669e65580d64e3",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/@isaacs/fs-minipass",
+      "marker": "engine/node_modules/@isaacs/fs-minipass/package.json"
+    },
+    {
+      "id": "engine/node_modules/@protobufjs/aspromise@1.1.2",
+      "url": "https://registry.npmjs.org/@protobufjs/aspromise/-/aspromise-1.1.2.tgz",
+      "checksum": "sha512:8fe80a13112e2e62b0bf3dce811397b6b276506db1f028766195316a187eb351761d9fb001c79434b92fcbacca08f551914fbe65642b771b147905e6720e2ea1",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/@protobufjs/aspromise",
+      "marker": "engine/node_modules/@protobufjs/aspromise/package.json"
+    },
+    {
+      "id": "engine/node_modules/@protobufjs/base64@1.1.2",
+      "url": "https://registry.npmjs.org/@protobufjs/base64/-/base64-1.1.2.tgz",
+      "checksum": "sha512:01991c000e6f9cdfefe0f0ea2b2311e65c7b859b6d3c380296ff3713ffc530d851d9331c2d485f4540470a64a5d288bdccc8030ea4542644b13b7c26f39f972e",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/@protobufjs/base64",
+      "marker": "engine/node_modules/@protobufjs/base64/package.json"
+    },
+    {
+      "id": "engine/node_modules/@protobufjs/codegen@2.0.5",
+      "url": "https://registry.npmjs.org/@protobufjs/codegen/-/codegen-2.0.5.tgz",
+      "checksum": "sha512:ce05c52f35b7029df77ba7745a58f8306226e827bc3bcf67fdaa54686341fe3c7e870fabb96129ec4c0652c85d2ca5510b1656d767e9f6be34135990adfff7e2",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/@protobufjs/codegen",
+      "marker": "engine/node_modules/@protobufjs/codegen/package.json"
+    },
+    {
+      "id": "engine/node_modules/@protobufjs/eventemitter@1.1.1",
+      "url": "https://registry.npmjs.org/@protobufjs/eventemitter/-/eventemitter-1.1.1.tgz",
+      "checksum": "sha512:bd6d469b03193672fe80c45aa2f961f72657ef891cf934d4dc539b924baba4c691b417cb3f795d8d2f4a416970660ada444d3e76178412803177370943c79766",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/@protobufjs/eventemitter",
+      "marker": "engine/node_modules/@protobufjs/eventemitter/package.json"
+    },
+    {
+      "id": "engine/node_modules/@protobufjs/fetch@1.1.1",
+      "url": "https://registry.npmjs.org/@protobufjs/fetch/-/fetch-1.1.1.tgz",
+      "checksum": "sha512:1a9a6d2ebb39eda74c4ae1e2dd5363d26005f1dc21dfa2cc69817a5f227a24c5a556c73eb78dad9b51d210398eb3703c7c2f72c9e8ac80b86c4d542890e674cf",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/@protobufjs/fetch",
+      "marker": "engine/node_modules/@protobufjs/fetch/package.json"
+    },
+    {
+      "id": "engine/node_modules/@protobufjs/float@1.0.2",
+      "url": "https://registry.npmjs.org/@protobufjs/float/-/float-1.0.2.tgz",
+      "checksum": "sha512:0dd6fe9155e55ecb7d77e47d3df4c8c61d4474d920a117b9b4e5fab74d5fd656163af26748f0c1946db8d502f37323dda0d4ec6e52d476e8c6484e11ceb4d919",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/@protobufjs/float",
+      "marker": "engine/node_modules/@protobufjs/float/package.json"
+    },
+    {
+      "id": "engine/node_modules/@protobufjs/path@1.1.2",
+      "url": "https://registry.npmjs.org/@protobufjs/path/-/path-1.1.2.tgz",
+      "checksum": "sha512:e8939c2794e6d3c74e1c06dd4771abbcffb25147e48c6e5e3ec1d87333052eadd998c9000fdf1c0e0713da2035949f4d57015de2d1ff8924a87b8e185a496d10",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/@protobufjs/path",
+      "marker": "engine/node_modules/@protobufjs/path/package.json"
+    },
+    {
+      "id": "engine/node_modules/@protobufjs/pool@1.1.0",
+      "url": "https://registry.npmjs.org/@protobufjs/pool/-/pool-1.1.0.tgz",
+      "checksum": "sha512:d2410b6864880c12af7204b8ce48f3d4f79d75ab6b8d87263163a502e00fc0079c714acf1dd52aa3f27a2e2ca61c7122253e4dac5d54570c58d787fe7f2e1643",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/@protobufjs/pool",
+      "marker": "engine/node_modules/@protobufjs/pool/package.json"
+    },
+    {
+      "id": "engine/node_modules/@protobufjs/utf8@1.1.2",
+      "url": "https://registry.npmjs.org/@protobufjs/utf8/-/utf8-1.1.2.tgz",
+      "checksum": "sha512:6f5510c1c119e320a73020fc0c02f55656ef04913dfc85f8153229ec11b5c58a5fdbd48b6b32d2aea5248f8c3b639cbb70254fe84e6d72aa9c234c5e98f907ba",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/@protobufjs/utf8",
+      "marker": "engine/node_modules/@protobufjs/utf8/package.json"
+    },
+    {
+      "id": "engine/node_modules/@types/node@26.6.12",
+      "url": "https://registry.npmjs.org/@types/node/-/node-26.6.12.tgz",
+      "checksum": "sha512:87aeacd1e04e5377edd74887e38e6fcf9c6420dafba714ada98530aca0ec4cf952157f1ca6bf7936f3cbefffc45d1652587012e65850329fac4563b96b7b5e5e",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/@types/node",
+      "marker": "engine/node_modules/@types/node/package.json"
+    },
+    {
+      "id": "engine/node_modules/boolean@3.2.0",
+      "url": "https://registry.npmjs.org/boolean/-/boolean-3.2.0.tgz",
+      "checksum": "sha512:774208fc63bdb9ff657d41c7d8142c8f1cd125905db2382c0625b806f85693fdeaa0ac1016320354dd7d3df5fc1760ffafd3c2313b4b5a3615085ae9798533b3",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/boolean",
+      "marker": "engine/node_modules/boolean/package.json"
+    },
+    {
+      "id": "engine/node_modules/chownr@3.0.0",
+      "url": "https://registry.npmjs.org/chownr/-/chownr-3.0.0.tgz",
+      "checksum": "sha512:f88c7363d05939077f5ee60f466aef1158c5fe7aa3e64813e2412aed5a1fac3a0cd4cc6846311692b082dc4b4b8b9f5355ac314c09fea2b27015072ba84375fa",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/chownr",
+      "marker": "engine/node_modules/chownr/package.json"
+    },
+    {
+      "id": "engine/node_modules/define-data-property@1.1.4",
+      "url": "https://registry.npmjs.org/define-data-property/-/define-data-property-1.1.4.tgz",
+      "checksum": "sha512:ac132f23396903cbfa13e489668a3ef87018aac2eb920ecc49f2229cc3c5866928af0ed7f9d39754942cf904faf731a4cccc9f0e720c3765a2775f8d6cbdd3f8",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/define-data-property",
+      "marker": "engine/node_modules/define-data-property/package.json"
+    },
+    {
+      "id": "engine/node_modules/define-properties@1.2.1",
+      "url": "https://registry.npmjs.org/define-properties/-/define-properties-1.2.1.tgz",
+      "checksum": "sha512:f109902aa10048b7799f1d14d41d6890b1256d4baeb6d27f0276264576db6c60d687ab92db4f048c3e17aaafc8f702bbbb4bfa3b4f178535a7b795ed11b47a0e",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/define-properties",
+      "marker": "engine/node_modules/define-properties/package.json"
+    },
+    {
+      "id": "engine/node_modules/detect-libc@2.1.2",
+      "url": "https://registry.npmjs.org/detect-libc/-/detect-libc-2.1.2.tgz",
+      "checksum": "sha512:06d8f604e38ef37a375b21f9f5ef0c817b3111055c6ab9143a9118aee6c1d2eaf09cdd74c90dfae2bb22072535d67665a966199b4e62fe87fb8a8e26ce2841b5",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/detect-libc",
+      "marker": "engine/node_modules/detect-libc/package.json"
+    },
+    {
+      "id": "engine/node_modules/detect-node@2.1.0",
+      "url": "https://registry.npmjs.org/detect-node/-/detect-node-2.1.0.tgz",
+      "checksum": "sha512:4f4348b90a674ef14301336e1cde6ba0fc12046f37ac5b2e3be3175c7f7fdcdd5e15b9f8c1c3e3b6dbe330b10f589d11194620404edc1a04b7b4dc5ba8218cee",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/detect-node",
+      "marker": "engine/node_modules/detect-node/package.json"
+    },
+    {
+      "id": "engine/node_modules/es-define-property@1.0.1",
+      "url": "https://registry.npmjs.org/es-define-property/-/es-define-property-1.0.1.tgz",
+      "checksum": "sha512:7b79d17e07d4678acd18bdb7da05205f4e90372c9ecf4e0a76316b17e2d34683979ab3a014a0e0e0109db235bc1274faf5ea9d606991a49c223d560dac2696de",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/es-define-property",
+      "marker": "engine/node_modules/es-define-property/package.json"
+    },
+    {
+      "id": "engine/node_modules/es-errors@1.3.0",
+      "url": "https://registry.npmjs.org/es-errors/-/es-errors-1.3.0.tgz",
+      "checksum": "sha512:65fe47d8ac6ddb18d3bdb26f3f66562c4202c40ea3fa1026333225ca9cb8c5c060d6f2959f1f3d5b2d066d2fa47f9730095145cdd0858765d20853542d2e9cb3",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/es-errors",
+      "marker": "engine/node_modules/es-errors/package.json"
+    },
+    {
+      "id": "engine/node_modules/es6-error@4.1.1",
+      "url": "https://registry.npmjs.org/es6-error/-/es6-error-4.1.1.tgz",
+      "checksum": "sha512:526ffe17132bf422125a1d1b8b966fd22383fb8705879a8b7a4b35aa1028a4a540270dddae029b2b24a2929ef01a10cbd073de6a36b43f950b66bc4b92789456",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/es6-error",
+      "marker": "engine/node_modules/es6-error/package.json"
+    },
+    {
+      "id": "engine/node_modules/escape-string-regexp@4.0.0",
+      "url": "https://registry.npmjs.org/escape-string-regexp/-/escape-string-regexp-4.0.0.tgz",
+      "checksum": "sha512:4eda5c349dd7033c771aaf2c591cc96956a346cd2e57103660091d6f58e6d9890fcf81ba7a05050320379f9bed10865e7cf93959ae145db2ae4b97ca90959d80",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/escape-string-regexp",
+      "marker": "engine/node_modules/escape-string-regexp/package.json"
+    },
+    {
+      "id": "engine/node_modules/flatbuffers@25.9.23",
+      "url": "https://registry.npmjs.org/flatbuffers/-/flatbuffers-25.9.23.tgz",
+      "checksum": "sha512:308d6ab3b2e8e12cb0d043b3525d318ecda5b287aa164bb8e0aa6781f21db87058bf39bc876fbb2bc60c421d49b55555ad4be12e9370a958b80c445e8142613d",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/flatbuffers",
+      "marker": "engine/node_modules/flatbuffers/package.json"
+    },
+    {
+      "id": "engine/node_modules/global-agent@3.0.0",
+      "url": "https://registry.npmjs.org/global-agent/-/global-agent-3.0.0.tgz",
+      "checksum": "sha512:3d3e9745e27e0f4ec9bc6a3140c913eaa8e2fe354d7d7fe1dfae171d9396791cf2eb8b1216bfb1279397ecb2376f830f43374be07f18f0cd31ccfa6c54cc00f1",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/global-agent",
+      "marker": "engine/node_modules/global-agent/package.json"
+    },
+    {
+      "id": "engine/node_modules/globalthis@1.0.4",
+      "url": "https://registry.npmjs.org/globalthis/-/globalthis-1.0.4.tgz",
+      "checksum": "sha512:0e92ca6cd5385b2969c49ca442e8df09cc185a257f2619b9d06a28d30ad520b02fe633abf5df87f944773e14820f6ac2084220d2e73e1be9ae053c03e782610d",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/globalthis",
+      "marker": "engine/node_modules/globalthis/package.json"
+    },
+    {
+      "id": "engine/node_modules/gopd@1.2.0",
+      "url": "https://registry.npmjs.org/gopd/-/gopd-1.2.0.tgz",
+      "checksum": "sha512:65429187afe4505a0089302d4d83d9277870f70371c7e04804e8a39e51bd3e7ac9b027128ecd70cb20fabc9a5a62d827cc3aca6114aa7f738ee917daf77c6c46",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/gopd",
+      "marker": "engine/node_modules/gopd/package.json"
+    },
+    {
+      "id": "engine/node_modules/guid-typescript@1.0.9",
+      "url": "https://registry.npmjs.org/guid-typescript/-/guid-typescript-1.0.9.tgz",
+      "checksum": "sha512:63c4f8bd88447f024e4dba2e444bc6fb75c3b23afc137908afbb9ff8967405896816cb6d88753459fbc0355b11ed3c4d5096bf5a90a7c3f227a3fa7e0de06105",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/guid-typescript",
+      "marker": "engine/node_modules/guid-typescript/package.json"
+    },
+    {
+      "id": "engine/node_modules/has-property-descriptors@1.0.2",
+      "url": "https://registry.npmjs.org/has-property-descriptors/-/has-property-descriptors-1.0.2.tgz",
+      "checksum": "sha512:e7924d2ae216fafab829ed418ce4e333661cb5022f093ec61731f099f64f1a8e709eb82489dd1842d9c095e152aae9999b86b3de7d814be7ab6f2e62a49760ae",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/has-property-descriptors",
+      "marker": "engine/node_modules/has-property-descriptors/package.json"
+    },
+    {
+      "id": "engine/node_modules/json-stringify-safe@5.0.1",
+      "url": "https://registry.npmjs.org/json-stringify-safe/-/json-stringify-safe-5.0.1.tgz",
+      "checksum": "sha512:642960e80698bda9af60413cd9ddc8c9ddef49222343ea1d823693cd1b8edeceeda0274529cce86f68b4cc287b244f245a7d7bcaf016854571bea1b051a96c44",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/json-stringify-safe",
+      "marker": "engine/node_modules/json-stringify-safe/package.json"
+    },
+    {
+      "id": "engine/node_modules/long@5.3.2",
+      "url": "https://registry.npmjs.org/long/-/long-5.3.2.tgz",
+      "checksum": "sha512:98d0206751a6c8d843ec0baa9d31b7fd5436ea8efad3e65804f2a33efba03bcfa72db61f5fa4d5a493ec781be8a5b758faaa59fe52949e611cd4b799612dd000",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/long",
+      "marker": "engine/node_modules/long/package.json"
+    },
+    {
+      "id": "engine/node_modules/matcher@3.0.0",
+      "url": "https://registry.npmjs.org/matcher/-/matcher-3.0.0.tgz",
+      "checksum": "sha512:3a478368067f6d00b1785028ccce793ca70a534c8930f1a27cbc15e108238adbbee4ca007d240de25b0b25e5d9d5bf30d31fbf12675ae8c6605d2d63bec6a99e",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/matcher",
+      "marker": "engine/node_modules/matcher/package.json"
+    },
+    {
+      "id": "engine/node_modules/minipass@7.1.3",
+      "url": "https://registry.npmjs.org/minipass/-/minipass-7.1.3.tgz",
+      "checksum": "sha512:b44047a839c8a0cff5ad7304d738246bd83a43695ca029311cbb9cece0c9e41c5b3f977873667970682d5c092ee7ddb4d02c7b762b874ce61f4810fc9fa9a6f0",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/minipass",
+      "marker": "engine/node_modules/minipass/package.json"
+    },
+    {
+      "id": "engine/node_modules/minizlib@3.1.0",
+      "url": "https://registry.npmjs.org/minizlib/-/minizlib-3.1.0.tgz",
+      "checksum": "sha512:299c58a350549160f64d514baf4310a0cf2f5148a0583dcb943f376bfef906a0bee2a1341dbd55a39bf516071f68d5ef7d7cebfb912143a8a783f09a0628d397",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/minizlib",
+      "marker": "engine/node_modules/minizlib/package.json"
+    },
+    {
+      "id": "engine/node_modules/object-keys@1.1.1",
+      "url": "https://registry.npmjs.org/object-keys/-/object-keys-1.1.1.tgz",
+      "checksum": "sha512:36e00449439432b9485ce7c72b30fa6e93eeded62ddf1be335d44843e15e4f494d6f82bc591ef409a0f186e360b92d971be1a39323303b3b0de5992d2267e12c",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/object-keys",
+      "marker": "engine/node_modules/object-keys/package.json"
+    },
+    {
+      "id": "engine/node_modules/onnxruntime-common@1.21.0",
+      "url": "https://registry.npmjs.org/onnxruntime-common/-/onnxruntime-common-1.21.0.tgz",
+      "checksum": "sha512:43adf688b2ebb420153933bae5d876fa635b422aff40d4d5046de1fd07590699ecee66744586cb4418060013dba54f77e75020632ed225fd5669e57032b0453d",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/onnxruntime-common",
+      "marker": "engine/node_modules/onnxruntime-common/package.json"
+    },
+    {
+      "id": "engine/node_modules/onnxruntime-node@1.21.0",
+      "url": "https://registry.npmjs.org/onnxruntime-node/-/onnxruntime-node-1.21.0.tgz",
+      "checksum": "sha512:35e6825fa596d8bf1c4424aacb76c89e5a39a238d0aaed9f0f70fef56e6a6f98abc31844c96297787daf67c5bdafa57168c3d46a7fb8ffb343c1932da2e67113",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/onnxruntime-node",
+      "marker": "engine/node_modules/onnxruntime-node/package.json",
+      "exclude": [
+        "bin/napi-v3/linux/",
+        "bin/napi-v3/darwin/",
+        "bin/napi-v3/win32/arm64/"
+      ]
+    },
+    {
+      "id": "engine/node_modules/platform@1.3.6",
+      "url": "https://registry.npmjs.org/platform/-/platform-1.3.6.tgz",
+      "checksum": "sha512:7e759596351c853ae8e9188216f09705b36125cd8d8a337ba084316f0b322f46ee5893c6f39bfcd5e8651c8f5f5eb26c30d813a1f12858841e0a52a983114bae",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/platform",
+      "marker": "engine/node_modules/platform/package.json"
+    },
+    {
+      "id": "engine/node_modules/protobufjs@7.6.6",
+      "url": "https://registry.npmjs.org/protobufjs/-/protobufjs-7.6.6.tgz",
+      "checksum": "sha512:7580d67634a5e5135bed280fc4641c454f86b6f3fbb367e992b634af8df63dc388699d3fac17311199d037aee226116e422570ef9e090e83ebb8f08d746b1b8e",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/protobufjs",
+      "marker": "engine/node_modules/protobufjs/package.json"
+    },
+    {
+      "id": "engine/node_modules/roarr@2.15.4",
+      "url": "https://registry.npmjs.org/roarr/-/roarr-2.15.4.tgz",
+      "checksum": "sha512:08784f87e50d1c3d864d735884f58b9d4f0e347748fb90c8fb811820039a883eb7ac7798959bf287c3fe8a7e7df7d4d348581462e294023cd123899d87fa7ed8",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/roarr",
+      "marker": "engine/node_modules/roarr/package.json"
+    },
+    {
+      "id": "engine/node_modules/semver@7.8.6",
+      "url": "https://registry.npmjs.org/semver/-/semver-7.8.6.tgz",
+      "checksum": "sha512:f65a52494e0c972de6aedaeec0bb3578b2bafa0cdbcea78117044d8c88c4fbd2ee0e959d61cb6b4254377a3d489608bb8249e9b134673e82cff03a421ea1c827",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/semver",
+      "marker": "engine/node_modules/semver/package.json"
+    },
+    {
+      "id": "engine/node_modules/semver-compare@1.0.0",
+      "url": "https://registry.npmjs.org/semver-compare/-/semver-compare-1.0.0.tgz",
+      "checksum": "sha512:60cdff213876309e4cb7368ce36f5a9e1fb1da388b563a882c5e26e28c90075f16ec681e6bb05fa9d1ffc0630aedd0e232086fffa586ef39d6330503cc9897a3",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/semver-compare",
+      "marker": "engine/node_modules/semver-compare/package.json"
+    },
+    {
+      "id": "engine/node_modules/serialize-error@7.0.1",
+      "url": "https://registry.npmjs.org/serialize-error/-/serialize-error-7.0.1.tgz",
+      "checksum": "sha512:f08f138d6e4a30e2ac6504efa318ee4886bb7e80303d618eb6cfbaa3bb208f3e35fea303f55407103c62e8f06f2b6974317526a99c8da542be4f6b5069a125bf",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/serialize-error",
+      "marker": "engine/node_modules/serialize-error/package.json"
+    },
+    {
+      "id": "engine/node_modules/sharp@0.34.5",
+      "url": "https://registry.npmjs.org/sharp/-/sharp-0.34.5.tgz",
+      "checksum": "sha512:3aef48e45b7d58d7026d7ad4f5c3203c17022bc2e2c0ba9c6f2c16dede280d5dfb9f5a73a6e34bb1888057c78e0e78dbb509520f067671411e433e04e781e5b6",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/sharp",
+      "marker": "engine/node_modules/sharp/package.json"
+    },
+    {
+      "id": "engine/node_modules/sprintf-js@1.1.3",
+      "url": "https://registry.npmjs.org/sprintf-js/-/sprintf-js-1.1.3.tgz",
+      "checksum": "sha512:3a8fb4444155e7dfebcf781f24d2908819707c7692112975a5c1b200142c9e721f58e16de89363e600a883653a30b67ffc81980fe9c0f2723e9934a144445e68",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/sprintf-js",
+      "marker": "engine/node_modules/sprintf-js/package.json"
+    },
+    {
+      "id": "engine/node_modules/tar@7.5.24",
+      "url": "https://registry.npmjs.org/tar/-/tar-7.5.24.tgz",
+      "checksum": "sha512:b68fcec6e0a4e4379538d7238ce0d3eda7a846ae4d20f3e57cf734b4d30bfb02e59dfeaee41709cfded4ba4bf7a53de3ce8ae416151ebf296402206bf99995db",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/tar",
+      "marker": "engine/node_modules/tar/package.json"
+    },
+    {
+      "id": "engine/node_modules/type-fest@0.13.1",
+      "url": "https://registry.npmjs.org/type-fest/-/type-fest-0.13.1.tgz",
+      "checksum": "sha512:df847b1d39c6d172097014a7e5784377b9cd14f45c5d8459ac10763b68dd2aa60e0e5752cc102acec5a865862f76e932ef7b68612fc44aac4fbe40dffc5d1732",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/type-fest",
+      "marker": "engine/node_modules/type-fest/package.json"
+    },
+    {
+      "id": "engine/node_modules/undici-types@8.9.0",
+      "url": "https://registry.npmjs.org/undici-types/-/undici-types-8.9.0.tgz",
+      "checksum": "sha512:2930f2453617f2c5a629702290f1c74b273adc244f11331cb728ca16ea5c0ba3812d74f7c6c3747bd685ee6fa6217bad156a545ee79db68c06ee22cece9d2442",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/undici-types",
+      "marker": "engine/node_modules/undici-types/package.json"
+    },
+    {
+      "id": "engine/node_modules/yallist@5.0.0",
+      "url": "https://registry.npmjs.org/yallist/-/yallist-5.0.0.tgz",
+      "checksum": "sha512:620bd44dfc2ac9ced45d532b07e4889ac5584a64d2f17fed4abb5d35930898cfa7efe413ae2457c978a6d2606b4d735eab3545d0a5868073de8b2562145acd0f",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/yallist",
+      "marker": "engine/node_modules/yallist/package.json"
+    },
+    {
+      "id": "engine/node_modules/sherpa-onnx-node@2.0.4",
+      "url": "https://registry.npmjs.org/sherpa-onnx-node/-/sherpa-onnx-node-2.0.4.tgz",
+      "checksum": "sha512:540c29d6fb208c51fb93d3b22e202574aba3cc4196edf52a5f104b8187f1200e2742824be6c1dba6e300fb17d3d1ba3a5c822538c3d050c4c769547debef8184",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/sherpa-onnx-node",
+      "marker": "engine/node_modules/sherpa-onnx-node/package.json"
+    },
+    {
+      "id": "engine/node_modules/sherpa-onnx-win-x64@2.0.4",
+      "url": "https://registry.npmjs.org/sherpa-onnx-win-x64/-/sherpa-onnx-win-x64-2.0.4.tgz",
+      "checksum": "sha512:2dfd40d8aa6095bba21a91836589999ac0a6a39d95ce92890ffdd45366466ef6b5bf1d9276b3b2eab7a0493244279faa2d2f9ec894d867a3bbf20c163453d1de",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/node_modules/sherpa-onnx-win-x64",
+      "marker": "engine/node_modules/sherpa-onnx-win-x64/package.json"
+    },
+    {
+      "id": "engine/sentence-tools/node_modules/emoji-regex@9.2.2",
+      "url": "https://registry.npmjs.org/emoji-regex/-/emoji-regex-9.2.2.tgz",
+      "checksum": "sha512:2f5f03689b17494936fb8da9bfc98bb398c94f686a164144e23db5c0e9a06d4aac67684bef636c514efce60f515e0a37b3464d815978d93887a7766d3affd5ca",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/sentence-tools/node_modules/emoji-regex",
+      "marker": "engine/sentence-tools/node_modules/emoji-regex/package.json"
+    },
+    {
+      "id": "engine/sentence-tools/node_modules/wink-helpers@2.0.0",
+      "url": "https://registry.npmjs.org/wink-helpers/-/wink-helpers-2.0.0.tgz",
+      "checksum": "sha512:23f6735eb1dc3515eea1e1499a9daf315a8323a5022b4d9376cd563f89121809b1e76d208cbd4139b57317b776a6cdb8b721c8972f6781d0768f08651548cfbe",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/sentence-tools/node_modules/wink-helpers",
+      "marker": "engine/sentence-tools/node_modules/wink-helpers/package.json"
+    },
+    {
+      "id": "engine/sentence-tools/node_modules/wink-lemmatizer@3.0.4",
+      "url": "https://registry.npmjs.org/wink-lemmatizer/-/wink-lemmatizer-3.0.4.tgz",
+      "checksum": "sha512:11d2c97f2d712c5db37b6729f59dea8845a38aaf95f195515a25a8a025d35d1d00c8fc58f1ece6e04d29b89d32223e6ccf3103f6d71757653b45ba1a1af6e817",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/sentence-tools/node_modules/wink-lemmatizer",
+      "marker": "engine/sentence-tools/node_modules/wink-lemmatizer/package.json"
+    },
+    {
+      "id": "engine/sentence-tools/node_modules/wink-lexicon@2.2.0",
+      "url": "https://registry.npmjs.org/wink-lexicon/-/wink-lexicon-2.2.0.tgz",
+      "checksum": "sha512:408b874bdaff1d5eaadcf082cfaa729a0e206ecaf25bdc0393c087754fac0e7d2425c1e910234321c758d10fe6669ab1b452e9f5dcc8c3ba63712b4b05b1991a",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/sentence-tools/node_modules/wink-lexicon",
+      "marker": "engine/sentence-tools/node_modules/wink-lexicon/package.json"
+    },
+    {
+      "id": "engine/sentence-tools/node_modules/wink-porter2-stemmer@2.0.1",
+      "url": "https://registry.npmjs.org/wink-porter2-stemmer/-/wink-porter2-stemmer-2.0.1.tgz",
+      "checksum": "sha512:d20f91924aa14571664a92504ad5575b937f5acb215a9257b280d15bb0f0564188dae0d3e88042a2adf1747e69e881cb682eb2824ed1594b14c786a52b1a1a81",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/sentence-tools/node_modules/wink-porter2-stemmer",
+      "marker": "engine/sentence-tools/node_modules/wink-porter2-stemmer/package.json"
+    },
+    {
+      "id": "engine/sentence-tools/node_modules/wink-pos-tagger@2.2.2",
+      "url": "https://registry.npmjs.org/wink-pos-tagger/-/wink-pos-tagger-2.2.2.tgz",
+      "checksum": "sha512:f9b864c2ac300a1a9647be64b0529525941a830bb8d385269ef163c6bf8e599d36fd9240bf5f4dfe2a83a4c7984504716ad93937e5bda5720a10326c56bcc6cb",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/sentence-tools/node_modules/wink-pos-tagger",
+      "marker": "engine/sentence-tools/node_modules/wink-pos-tagger/package.json"
+    },
+    {
+      "id": "engine/sentence-tools/node_modules/wink-tokenizer@5.3.0",
+      "url": "https://registry.npmjs.org/wink-tokenizer/-/wink-tokenizer-5.3.0.tgz",
+      "checksum": "sha512:3bfc80c348371664a079e42e6002497cfedf54f07803a6b2d34d7ca804a1efd6969883b23d8cb88f8afd1104fcc418e27236ba9422ef811540c9b98405a01340",
+      "archive": "tar.gz",
+      "prefix": "package/",
+      "target": "engine/sentence-tools/node_modules/wink-tokenizer",
+      "marker": "engine/sentence-tools/node_modules/wink-tokenizer/package.json"
+    }
+  ]
+}
