@@ -1,0 +1,11 @@
+{
+  "name": "voicebridge-macos-engine",
+  "version": "0.1.0",
+  "private": true,
+  "dependencies": {
+    "@huggingface/transformers": "3.8.1",
+    "sherpa-onnx-node": "2.0.4",
+    "wink-lemmatizer": "3.0.4",
+    "wink-pos-tagger": "2.2.2"
+  }
+}
