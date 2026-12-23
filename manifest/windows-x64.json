@@ -298,15 +298,6 @@
       "marker": "engine/node_modules/@protobufjs/utf8/package.json"
     },
     {
-      "id": "engine/node_modules/@types/node@26.6.12",
-      "url": "https://registry.npmjs.org/@types/node/-/node-26.6.12.tgz",
-      "checksum": "sha512:87aeacd1e04e5377edd74887e38e6fcf9c6420dafba714ada98530aca0ec4cf952157f1ca6bf7936f3cbefffc45d1652587012e65850329fac4563b96b7b5e5e",
-      "archive": "tar.gz",
-      "prefix": "package/",
-      "target": "engine/node_modules/@types/node",
-      "marker": "engine/node_modules/@types/node/package.json"
-    },
-    {
       "id": "engine/node_modules/boolean@3.2.0",
       "url": "https://registry.npmjs.org/boolean/-/boolean-3.2.0.tgz",
       "checksum": "sha512:774208fc63bdb9ff657d41c7d8142c8f1cd125905db2382c0625b806f85693fdeaa0ac1016320354dd7d3df5fc1760ffafd3c2313b4b5a3615085ae9798533b3",
@@ -616,15 +607,6 @@
       "prefix": "package/",
       "target": "engine/node_modules/type-fest",
       "marker": "engine/node_modules/type-fest/package.json"
-    },
-    {
-      "id": "engine/node_modules/undici-types@8.9.0",
-      "url": "https://registry.npmjs.org/undici-types/-/undici-types-8.9.0.tgz",
-      "checksum": "sha512:2930f2453617f2c5a629702290f1c74b273adc244f11331cb728ca16ea5c0ba3812d74f7c6c3747bd685ee6fa6217bad156a545ee79db68c06ee22cece9d2442",
-      "archive": "tar.gz",
-      "prefix": "package/",
-      "target": "engine/node_modules/undici-types",
-      "marker": "engine/node_modules/undici-types/package.json"
     },
     {
       "id": "engine/node_modules/yallist@5.0.0",
