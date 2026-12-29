@@ -119,6 +119,57 @@ func TestHuggingFaceFallback(t *testing.T) {
 	}
 }
 
+func TestHuggingFaceMirrorRedirects(t *testing.T) {
+	const path = "/org/model/resolve/pinned/model.onnx"
+	for _, test := range []struct {
+		name     string
+		location string
+		wantErr  string
+	}{
+		{name: "mirror CDN", location: "https://us.aws.cdn.hf.co/model"},
+		{name: "back to primary", location: "https://huggingface.co" + path, wantErr: "redirected back"},
+		{name: "insecure redirect", location: "http://us.aws.cdn.hf.co/model", wantErr: "outside HTTPS"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			const model = "pinned model bytes"
+			client := dependencyClient()
+			var requested []string
+			client.Transport = assetTransport(func(request *http.Request) (*http.Response, error) {
+				host := request.URL.Host
+				requested = append(requested, host)
+				switch host {
+				case huggingFaceHost:
+					return nil, &net.DNSError{Err: "no such host", Name: host}
+				case huggingFaceMirror:
+					return &http.Response{
+						StatusCode: http.StatusPermanentRedirect,
+						Header:     http.Header{"Location": []string{test.location}},
+						Body:       http.NoBody,
+					}, nil
+				default:
+					return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(model))}, nil
+				}
+			})
+			entry := asset{ID: "model", URL: "https://" + huggingFaceHost + path,
+				Checksum: digestSHA256([]byte(model)), Target: "engine/model.onnx"}
+			root := t.TempDir()
+			err := entry.prepare(context.Background(), client, root, func(string) {})
+			wantHosts := []string{huggingFaceHost, huggingFaceMirror}
+			if test.wantErr == "" {
+				wantHosts = append(wantHosts, "us.aws.cdn.hf.co")
+				if err != nil || !entry.installed(root) {
+					t.Fatalf("model served by an HTTPS CDN was not installed: %v", err)
+				}
+			} else if err == nil || !strings.Contains(err.Error(), test.wantErr) || entry.installed(root) {
+				t.Fatalf("unexpected error or installed file: %v", err)
+			}
+			if !slices.Equal(requested, wantHosts) {
+				t.Fatalf("unexpected redirect requests: %v", requested)
+			}
+		})
+	}
+}
+
 func TestInstallationDetectsMissingFile(t *testing.T) {
 	var payload bytes.Buffer
 	writer := zip.NewWriter(&payload)

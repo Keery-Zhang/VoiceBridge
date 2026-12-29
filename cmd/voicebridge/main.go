@@ -13,6 +13,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 )
 
@@ -129,6 +130,10 @@ func dependencyClient() *http.Client {
 		CheckRedirect: func(req *http.Request, chain []*http.Request) error {
 			if len(chain) >= 10 || req.URL.Scheme != "https" {
 				return errors.New("download redirected outside HTTPS")
+			}
+			if len(chain) > 0 && strings.EqualFold(chain[0].URL.Hostname(), huggingFaceMirror) &&
+				strings.EqualFold(req.URL.Hostname(), huggingFaceHost) {
+				return errors.New("HF-Mirror redirected back to huggingface.co")
 			}
 			return nil
 		},

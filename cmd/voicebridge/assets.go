@@ -55,6 +55,11 @@ type receipt struct {
 
 var errChecksumMismatch = errors.New("file checksum did not match the release manifest")
 
+const (
+	huggingFaceHost   = "huggingface.co"
+	huggingFaceMirror = "hf-mirror.com"
+)
+
 type downloadBody struct {
 	io.Reader
 	interrupted bool
@@ -157,12 +162,12 @@ func (a asset) prepare(ctx context.Context, client *http.Client, root string, on
 		return errors.New("dependency URL must use HTTPS without embedded credentials")
 	}
 	retry, err := a.download(client, request, root)
-	if err == nil || !retry || !strings.EqualFold(request.URL.Host, "huggingface.co") || ctx.Err() != nil {
+	if err == nil || !retry || !strings.EqualFold(request.URL.Host, huggingFaceHost) || ctx.Err() != nil {
 		return err
 	}
 
 	mirror := request.Clone(ctx)
-	mirror.URL.Host = "hf-mirror.com"
+	mirror.URL.Host = huggingFaceMirror
 	mirror.Host = mirror.URL.Host
 	onFallback(mirror.URL.Host)
 	if _, mirrorErr := a.download(client, mirror, root); mirrorErr != nil {
