@@ -24,7 +24,9 @@ From an x64 Windows environment with .NET SDK 10 and Go 1.26 available:
 ./scripts/build-windows.ps1
 ```
 
-The build creates one Windows executable in `out/`. GitHub Actions builds and tests it on pull requests. Pushing a build tag such as `build-v0.1.0` requests a private prerelease tagged `v0.1.0` after the Windows test passes.
+The build creates one Windows executable in `out/`. GitHub Actions builds and tests it on pushes to `main` and on pull requests, then saves the tested EXE as a workflow artifact.
+
+Version tags and GitHub Releases each require explicit approval from the project owner. An approved release uses its existing version tag, and creating a tag does not publish a release.
 
 The automated smoke test prepares a clean per-user data folder and checks that the EXE folder stays clean. It then uses `--offline` to require an existing complete cache and checks real engine startup, bilingual menus, settings, and transcript export. Microphone, playback and single-tab consent require a separate actual-device check. The test has no API key requirement.
 

@@ -1,9 +1,8 @@
-name: Windows build and private release
+name: Windows build and test
 
 on:
   push:
     branches: [main]
-    tags: ['build-v*']
   pull_request:
   workflow_dispatch:
 
@@ -26,7 +25,7 @@ jobs:
       - name: Build the standalone EXE
         shell: pwsh
         run: |
-          $version = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME -replace '^build-', '' } else { $env:GITHUB_SHA.Substring(0, 12) }
+          $version = $env:GITHUB_SHA.Substring(0, 12)
           ./scripts/build-windows.ps1 -Version $version
       - name: Test cold preparation and offline restart
         shell: pwsh
@@ -57,24 +56,3 @@ jobs:
           name: windows-x64
           path: out/VoiceBridge-Windows-x64.exe
           if-no-files-found: error
-
-  release:
-    if: startsWith(github.ref, 'refs/tags/build-v') && github.event.repository.private == true
-    needs: windows
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: windows-x64
-      - name: Publish to the private repository
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          set -euo pipefail
-          checksum=$(sha256sum VoiceBridge-Windows-x64.exe | cut -d' ' -f1)
-          printf 'Windows 11 x64 private preview. Run the EXE to prepare offline components.\n\nSHA-256: `%s`\n' "$checksum" > notes.md
-          tag="${GITHUB_REF_NAME#build-}"
-          gh release create "$tag" VoiceBridge-Windows-x64.exe --target "$GITHUB_SHA" --prerelease --title "VoiceBridge $tag" --notes-file notes.md
