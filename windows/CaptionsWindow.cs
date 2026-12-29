@@ -211,6 +211,19 @@ sealed partial class CaptionsWindow : Window
         Closing += OnClosing;
     }
 
+    internal void Reveal()
+    {
+        if (shutdown.IsCancellationRequested) return;
+        if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+        if (!IsVisible) Show();
+        if (Activate()) return;
+
+        // When Windows does not grant foreground focus, raise just this window in its own Z-order band.
+        bool wasTopmost = Topmost;
+        Topmost = !wasTopmost;
+        Topmost = wasTopmost;
+    }
+
     private Thumb CreateResizeEdge(bool topEdge)
     {
         var template = new ControlTemplate(typeof(Thumb));

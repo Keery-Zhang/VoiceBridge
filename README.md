@@ -16,6 +16,8 @@ Model downloads try Hugging Face first and retry through HF-Mirror if the origin
 
 Right-click the caption strip for audio source, appearance, transcript export, and language. Menus open on the right when space permits. The current width preset is checked. English is the default. Choose **Language → 简体中文** to switch. The chosen language is saved with the other caption settings.
 
+Running the EXE again in the same Windows session restores the existing caption strip and keeps its current audio source and models.
+
 For one browser tab, choose **Audio source → One browser tab**. In Edge or Chrome, open the VoiceBridge permission page, start sharing, select the target tab, and enable its audio. Captions remain in VoiceBridge. Stop the browser sharing session to revoke capture. The single-tab mode uses the browser's permission dialog.
 
 ## Build and test
