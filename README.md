@@ -4,13 +4,15 @@
 
 [简体中文](README.zh-CN.md#readme-zh)
 
-VoiceBridge provides offline English captions and Simplified Chinese translation. The private Windows preview is for invited collaborators.
+VoiceBridge provides offline English captions and Simplified Chinese translation. See the [license](LICENSE) for usage terms.
 
 ## Windows
 
 Download `VoiceBridge-Windows-x64.exe` from [GitHub Releases](https://github.com/Keery-Zhang/VoiceBridge/releases) and run it. An ordinary Windows 11 x64 computer does not need Node.js, .NET, npm, or Visual Studio preinstalled.
 
 VoiceBridge stores its runtime, models, and settings in `%LOCALAPPDATA%\VoiceBridge`. On first launch it downloads and verifies missing components before opening the caption window. On upgrade it copies settings and reuses checksum-verified model files from an earlier installation beside the EXE or under `%APPDATA%\VoiceBridge`. Existing files in those folders are left in place. Running the EXE again retries missing components. After preparation, captions and translations work offline.
+
+Model downloads try Hugging Face first and retry through HF-Mirror if the original download fails. Both sources must match the same pinned SHA-256 checksum before any model is installed. If HF-Mirror redirects back to Hugging Face, the launcher reports both download attempts.
 
 Right-click the caption strip for audio source, appearance, transcript export, and language. Menus open on the right when space permits. The current width preset is checked. English is the default. Choose **Language → 简体中文** to switch. The chosen language is saved with the other caption settings.
 

@@ -4,13 +4,15 @@
 
 [English](README.md#readme-en)
 
-VoiceBridge 在本机生成实时英文字幕和简体中文译文。Windows 私有预览面向受邀协作者。
+VoiceBridge 在本机生成实时英文字幕和简体中文译文。使用条款见[许可证](LICENSE)。
 
 ## Windows
 
 从 [GitHub Releases](https://github.com/Keery-Zhang/VoiceBridge/releases) 下载并运行 `VoiceBridge-Windows-x64.exe`。Windows 11 x64 无需预装 Node.js、.NET、npm 或 Visual Studio。
 
 运行时、模型和设置统一存放在当前用户的 `%LOCALAPPDATA%\VoiceBridge`。首次启动会下载并校验缺失的组件，再打开字幕条。升级时会从 EXE 所在目录或 `%APPDATA%\VoiceBridge` 的旧版数据中复制设置，并复用通过校验的模型文件。原有文件会保留。下载中断后可以重新运行 EXE 补齐组件，准备完成后可离线生成字幕和译文。
+
+模型优先从 Hugging Face 下载，失败时自动改用 HF-Mirror。两个来源的文件都必须与清单中固定的 SHA-256 校验值一致，才会安装。如果 HF-Mirror 跳转回 Hugging Face，启动器会报告两次下载的结果。
 
 右键字幕条可切换音源、调整外观、保存字幕和更改语言。菜单有空间时从右侧展开，当前宽度档位有勾选标记。界面默认使用英文，可通过 **Language → 简体中文** 切换。语言选择和其他字幕设置会在下次启动时恢复。
 
