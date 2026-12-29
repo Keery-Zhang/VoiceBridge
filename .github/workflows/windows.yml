@@ -45,6 +45,8 @@ jobs:
           Invoke-Launcher @('--prepare-only')
           if ((Get-ChildItem -LiteralPath $launcher.FullName -Force).Count -ne 1) { throw 'Preparation wrote files beside the EXE.' }
           if (!(Test-Path -LiteralPath (Join-Path $app 'runtime/dotnet.exe'))) { throw 'Preparation did not use LocalAppData.' }
+          & (Join-Path $app 'engine/node.exe') --test engine/tests/models.test.mjs
+          if ($LASTEXITCODE -ne 0) { throw 'Caption filtering tests failed.' }
           Invoke-Launcher @('--offline', '--self-test', ('"' + $report + '"'))
           Get-Content -LiteralPath $report
           if ((Get-Content -LiteralPath $report -Raw) -notmatch 'packaged engines:.*ready') { throw 'Packaged engine test failed.' }

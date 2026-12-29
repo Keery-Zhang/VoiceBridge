@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { setTimeout as delay } from 'node:timers/promises';
-import { loadModels, recognizeAudio, translateSentence } from './models.mjs';
+import { loadModels, recognizeAudio, stripPreviewNonSpeech, translateSentence } from './models.mjs';
 import { SentenceStream } from './sentences.mjs';
 
 const host = '127.0.0.1';
@@ -122,7 +122,8 @@ async function recognizePreview(request, response, url) {
       signal: AbortSignal.timeout(1100),
     });
     if (decoded.ok && epoch === previewEpoch && isCurrentTab(tab) && sequence > completedSequence) {
-      const { text } = await decoded.json();
+      const result = await decoded.json();
+      const text = stripPreviewNonSpeech(result.text ?? '');
       if (text && epoch === previewEpoch && sequence > completedSequence) {
         previews.set(sequence, { text, overlap: url.searchParams.get('overlap') === '1' });
         // Keep only the most recent pending drafts if formal recognition falls behind.
