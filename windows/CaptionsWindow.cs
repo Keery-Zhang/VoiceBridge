@@ -309,12 +309,12 @@ sealed partial class CaptionsWindow : Window
         contextMenu.Items.Add(ActionItem(L("Start captions"), () => _ = StartCaptureAsync(), modelReady && session is null));
         contextMenu.Items.Add(ActionItem(L("Stop captions"), () => session?.StopCapture.Cancel(),
             session is not null && !session.StopCapture.IsCancellationRequested));
-        var audio = new SideMenuItem { Header = L("Audio source") };
+        var audio = Submenu(L("Audio source"));
         foreach (var (mode, label) in Modes)
         {
             if (mode is CaptureMode.OneMicrophone or CaptureMode.OneApplication)
             {
-                var deviceMenu = new SideMenuItem { Header = L(label) };
+                var deviceMenu = Submenu(L(label));
                 deviceMenu.SubmenuOpened += (_, _) => BuildChoices(deviceMenu, mode);
                 deviceMenu.Items.Add(new MenuItem { Header = L("Finding audio sources…"), IsEnabled = false });
                 audio.Items.Add(deviceMenu);
@@ -330,18 +330,18 @@ sealed partial class CaptionsWindow : Window
             Topmost = !Topmost;
             QueueSettingsSave();
         }));
-        var displayMode = new SideMenuItem { Header = L("Display mode") };
+        var displayMode = Submenu(L("Display mode"));
         displayMode.Items.Add(ToggleItem(L("Compact"), !expanded, () => SetExpanded(false)));
         displayMode.Items.Add(ToggleItem(L("Full history"), expanded, () => SetExpanded(true)));
         contextMenu.Items.Add(displayMode);
 
-        var font = new SideMenuItem { Header = string.Format(L("Font size ({0:0})"), fontPoints) };
+        var font = Submenu(string.Format(L("Font size ({0:0})"), fontPoints));
         font.Items.Add(ActionItem(L("Increase"), () => ChangeFont(fontPoints + 2), fontPoints < 60));
         font.Items.Add(ActionItem(L("Decrease"), () => ChangeFont(fontPoints - 2), fontPoints > 12));
         font.Items.Add(ActionItem(L("Restore default"), () => ChangeFont(24)));
         contextMenu.Items.Add(font);
 
-        var width = new SideMenuItem { Header = L("Caption width") };
+        var width = Submenu(L("Caption width"));
         foreach (var option in Widths)
             width.Items.Add(ToggleItem(L(option.Preset.ToString()), widthPreset == option.Preset,
                 () => ChangeWidth(option.Preset, option.Width)));
@@ -355,7 +355,7 @@ sealed partial class CaptionsWindow : Window
             });
         contextMenu.Items.Add(width);
 
-        var background = new SideMenuItem { Header = L("Background") };
+        var background = Submenu(L("Background"));
         for (int index = 0; index < Backgrounds.Length; index++)
         {
             int target = index;
@@ -368,7 +368,7 @@ sealed partial class CaptionsWindow : Window
         }
         contextMenu.Items.Add(background);
         contextMenu.Items.Add(CreateTransparencyItem());
-        var languages = new SideMenuItem { Header = L("Language") };
+        var languages = Submenu(L("Language"));
         languages.Items.Add(ToggleItem("English", language == "en", () => SetLanguage("en")));
         languages.Items.Add(ToggleItem("简体中文", language == "zh-CN", () => SetLanguage("zh-CN")));
         contextMenu.Items.Add(languages);
@@ -428,6 +428,7 @@ sealed partial class CaptionsWindow : Window
             Width = 148,
             Margin = new Thickness(12, 0, 0, 0),
             ToolTip = L("0% opaque · 100% transparent"),
+            Style = (Style)contextMenu.FindResource("CaptionTransparencySlider"),
         };
         System.Windows.Automation.AutomationProperties.SetName(slider, L("Background transparency"));
         slider.ValueChanged += (_, change) =>
@@ -776,9 +777,10 @@ sealed partial class CaptionsWindow : Window
             throw new InvalidOperationException("Saving must be unavailable before any captions arrive.");
         if (contextMenu.PlacementTarget != Content || contextMenu.Placement != PlacementMode.Custom ||
             ContextMenuService.GetPlacement((Grid)Content) != PlacementMode.Custom ||
-            MenuOffset(200, 800, -300, 1050, 0) != 800 ||
-            MenuOffset(200, 800, -300, 960, 0) != -200 ||
-            MenuOffset(200, 800, -24, 960, 0) != 760)
+            MenuOffset(200, 5, -5, -300, 230) != 5 ||
+            MenuOffset(200, 5, -5, -300, 80) != -205 ||
+            MenuOffset(200, 5, -5, -160, 160) != -40 ||
+            MenuOffset(200, 300, 0, -230, 345) != -200)
             throw new InvalidOperationException("The menu does not prefer the right edge and fall back to the left edge.");
         CheckCaptionChrome();
         if (CheckedWidthLabel() != "Standard")

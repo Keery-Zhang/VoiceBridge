@@ -16,20 +16,14 @@ namespace LiveCaptions;
 sealed partial class CaptionsWindow
 {
     private const double CaptionCornerRadius = 12;
-    private readonly Border hoverOutline = new()
+    private const double HoverOutlineWidth = 2;
+    private readonly System.Windows.Shapes.Path hoverOutline = new()
     {
-        CornerRadius = new CornerRadius(CaptionCornerRadius),
-        BorderThickness = new Thickness(1),
-        BorderBrush = Brush(11, 22, 32),
-        Child = new Border
-        {
-            CornerRadius = new CornerRadius(CaptionCornerRadius - 1),
-            BorderThickness = new Thickness(2),
-            BorderBrush = Brush(81, 218, 246),
-        },
+        Fill = Brush(81, 218, 246),
         IsHitTestVisible = false,
         Opacity = 0,
     };
+    private Wpf.Point? menuAnchor;
     private readonly Popup sourceBadge = new()
     {
         AllowsTransparency = true,
@@ -53,8 +47,21 @@ sealed partial class CaptionsWindow
         // A layered window forwards mouse input through pixels with zero alpha.
         frame.Background = new Media.SolidColorBrush(Media.Color.FromArgb(1, 12, 14, 18));
         var clip = new Media.RectangleGeometry { RadiusX = CaptionCornerRadius, RadiusY = CaptionCornerRadius };
+        var interior = new Media.RectangleGeometry
+        {
+            RadiusX = CaptionCornerRadius - HoverOutlineWidth,
+            RadiusY = CaptionCornerRadius - HoverOutlineWidth,
+        };
         frame.Clip = clip;
-        frame.SizeChanged += (_, change) => clip.Rect = new Wpf.Rect(change.NewSize);
+        hoverOutline.Data = new Media.CombinedGeometry(Media.GeometryCombineMode.Exclude, clip, interior);
+        frame.SizeChanged += (_, change) =>
+        {
+            clip.Rect = new Wpf.Rect(change.NewSize);
+            double width = change.NewSize.Width - 2 * HoverOutlineWidth;
+            double height = change.NewSize.Height - 2 * HoverOutlineWidth;
+            interior.Rect = width > 0 && height > 0
+                ? new Wpf.Rect(HoverOutlineWidth, HoverOutlineWidth, width, height) : Wpf.Rect.Empty;
+        };
         frame.Children.Add(hoverOutline);
         frame.MouseEnter += (_, _) => SetCaptionHover(true);
         frame.MouseLeave += (_, _) => SetCaptionHover(false);
@@ -69,26 +76,44 @@ sealed partial class CaptionsWindow
             Padding = new Thickness(10, 5, 10, 5),
         };
         sourceBadge.PlacementTarget = frame;
-        sourceBadge.CustomPopupPlacementCallback = (popup, _, offset) =>
+        sourceBadge.CustomPopupPlacementCallback = (popup, target, offset) =>
         [
-            new(new Wpf.Point(10 + offset.X, -popup.Height - 6 + offset.Y), PopupPrimaryAxis.Horizontal),
-            new(new Wpf.Point(10 + offset.X, 5 + offset.Y), PopupPrimaryAxis.Horizontal)
+            new(new Wpf.Point((target.Width - popup.Width) / 2 + offset.X, -popup.Height - 6 + offset.Y), PopupPrimaryAxis.Horizontal),
+            new(new Wpf.Point((target.Width - popup.Width) / 2 + offset.X, 5 + offset.Y), PopupPrimaryAxis.Horizontal)
         ];
         UpdateSourceBadge();
 
+        contextMenu.Resources.MergedDictionaries.Add(new ResourceDictionary
+        {
+            Source = new Uri("/VoiceBridge;component/CaptionMenus.xaml", UriKind.Relative)
+        });
+        contextMenu.Style = (Style)contextMenu.FindResource("CaptionContextMenu");
         contextMenu.PlacementTarget = frame;
         contextMenu.Placement = PlacementMode.Custom;
         ContextMenuService.SetPlacement(frame, PlacementMode.Custom);
-        contextMenu.CustomPopupPlacementCallback = (size, target, offset) => PlaceMenuAtSide(frame, size, target, offset);
-        frame.ContextMenuOpening += (_, _) => BuildMenu();
+        contextMenu.CustomPopupPlacementCallback = (size, _, offset) => PlaceMenuAtPointer(frame, size, offset);
+        frame.ContextMenuOpening += (_, _) =>
+        {
+            menuAnchor = null;
+            BuildMenu();
+        };
         frame.AddHandler(Mouse.PreviewMouseUpEvent, new MouseButtonEventHandler((_, e) =>
         {
             if (e.ChangedButton != MouseButton.Right) return;
             e.Handled = true;
-            BuildMenu();
-            contextMenu.IsOpen = true;
+            OpenMenuAt(e.GetPosition(frame));
         }), handledEventsToo: true);
     }
+
+    private void OpenMenuAt(Wpf.Point position)
+    {
+        menuAnchor = position;
+        BuildMenu();
+        contextMenu.IsOpen = true;
+    }
+
+    private SideMenuItem Submenu(string title) =>
+        new() { Header = title, Style = (Style)contextMenu.FindResource(typeof(MenuItem)) };
 
     private void SetCaptionHover(bool inside)
     {
@@ -105,22 +130,35 @@ sealed partial class CaptionsWindow
         sourceBadgeText.Text = string.Format(L("Audio source · {0}"), label);
     }
 
+    private CustomPopupPlacement[] PlaceMenuAtPointer(FrameworkElement frame, Wpf.Size popup, Wpf.Point offset)
+    {
+        Wpf.Point origin = frame.PointToScreen(new Wpf.Point());
+        Wpf.Point pointer = frame.PointToScreen(menuAnchor ?? new Wpf.Point(frame.ActualWidth / 2, 10));
+        var screen = ScreenWorkArea(pointer);
+        double gap = 5 * Media.VisualTreeHelper.GetDpi(frame).DpiScaleX;
+        double x = MenuOffset(popup.Width, gap + offset.X, -gap + offset.X,
+            screen.Left - pointer.X, screen.Right - pointer.X);
+        double y = MenuOffset(popup.Height, offset.Y, offset.Y, screen.Top - pointer.Y, screen.Bottom - pointer.Y);
+        return [new(new Wpf.Point(pointer.X - origin.X + x, pointer.Y - origin.Y + y), PopupPrimaryAxis.Vertical)];
+    }
+
     private static CustomPopupPlacement[] PlaceMenuAtSide(
         FrameworkElement anchor, Wpf.Size popup, Wpf.Size target, Wpf.Point offset)
     {
         Wpf.Point origin = anchor.PointToScreen(new Wpf.Point());
-        var center = new System.Drawing.Point((int)(origin.X + target.Width / 2), (int)(origin.Y + target.Height / 2));
-        var screen = System.Windows.Forms.Screen.FromPoint(center).WorkingArea;
-        double x = MenuOffset(popup.Width, target.Width, screen.Left - origin.X, screen.Right - origin.X, offset.X);
+        var screen = ScreenWorkArea(new Wpf.Point(origin.X + target.Width / 2, origin.Y + target.Height / 2));
+        double x = MenuOffset(popup.Width, target.Width + offset.X, offset.X, screen.Left - origin.X, screen.Right - origin.X);
         return [new(new Wpf.Point(x, offset.Y), PopupPrimaryAxis.Vertical)];
     }
 
-    private static double MenuOffset(double popupWidth, double targetWidth, double leftLimit, double rightLimit, double offset)
+    private static System.Drawing.Rectangle ScreenWorkArea(Wpf.Point point) =>
+        System.Windows.Forms.Screen.FromPoint(new System.Drawing.Point((int)point.X, (int)point.Y)).WorkingArea;
+
+    private static double MenuOffset(double popupWidth, double rightStart, double leftEnd, double leftLimit, double rightLimit)
     {
         double maxLeft = rightLimit - popupWidth;
-        double right = targetWidth + offset;
-        double left = -popupWidth + offset;
-        if (right <= maxLeft) return right;
+        double left = leftEnd - popupWidth;
+        if (rightStart <= maxLeft) return rightStart;
         if (left >= leftLimit) return left;
         return Math.Max(leftLimit, maxLeft);
     }
@@ -172,6 +210,8 @@ sealed partial class CaptionsWindow
         if (surface.CornerRadius.TopLeft != CaptionCornerRadius ||
             Content is not Grid { Clip: Media.RectangleGeometry clip, Background: Media.SolidColorBrush hitBrush } ||
             clip.RadiusX != CaptionCornerRadius || hitBrush.Color.A != 1 ||
+            hoverOutline.Data is not Media.CombinedGeometry { GeometryCombineMode: Media.GeometryCombineMode.Exclude } outline ||
+            outline.Geometry1 != clip ||
             hoverOutline.IsHitTestVisible || hoverOutline.Opacity != 0 || sourceBadge.IsOpen)
             throw new InvalidOperationException("The rounded caption strip or the hover controls did not initialize.");
 
