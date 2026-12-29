@@ -46,6 +46,13 @@ func run() error {
 		fmt.Println(version)
 		return nil
 	}
+	if !*prepareOnly && *selfTest == "" {
+		finish, err := beginWindowLaunch()
+		if err != nil || finish == nil {
+			return err
+		}
+		defer finish()
+	}
 	useProfile := *root == ""
 	if useProfile {
 		location, err := os.UserCacheDir()

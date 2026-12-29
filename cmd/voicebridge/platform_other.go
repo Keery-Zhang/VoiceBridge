@@ -10,6 +10,8 @@ import (
 	"path/filepath"
 )
 
+func beginWindowLaunch() (func(), error) { return func() {}, nil }
+
 func lockPreparation(root string) (func(), error) {
 	name := filepath.Join(root, ".voicebridge.prepare.lock")
 	file, err := os.OpenFile(name, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)

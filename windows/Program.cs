@@ -1,3 +1,6 @@
+using System.Security.Principal;
+using System.Windows.Threading;
+
 namespace LiveCaptions;
 
 static class Program
@@ -10,7 +13,42 @@ static class Program
             RunSelfTestAsync(report).GetAwaiter().GetResult();
             return;
         }
-        new System.Windows.Application().Run(new CaptionsWindow());
+        RunCaptionWindow();
+    }
+
+    private static void RunCaptionWindow()
+    {
+        using var identity = WindowsIdentity.GetCurrent();
+        string prefix = @"Local\VoiceBridge-" + identity.User!.Value;
+        using var activate = new EventWaitHandle(false, EventResetMode.AutoReset, prefix + ".Activate");
+        using var instance = new Mutex(false, prefix + ".Window");
+        try
+        {
+            if (!instance.WaitOne(0))
+            {
+                activate.Set();
+                return;
+            }
+        }
+        catch (AbandonedMutexException)
+        {
+            // The previous owner exited without releasing the mutex. This thread now owns it.
+        }
+
+        try
+        {
+            var application = new System.Windows.Application();
+            var window = new CaptionsWindow();
+            RegisteredWaitHandle listener = ThreadPool.RegisterWaitForSingleObject(
+                activate, (_, _) =>
+                {
+                    if (!window.Dispatcher.HasShutdownStarted)
+                        _ = window.Dispatcher.BeginInvoke(DispatcherPriority.Loaded, (Action)window.Reveal);
+                }, null, Timeout.Infinite, executeOnlyOnce: false);
+            try { application.Run(window); }
+            finally { listener.Unregister(null); }
+        }
+        finally { instance.ReleaseMutex(); }
     }
 
     private static async Task RunSelfTestAsync(string path)
