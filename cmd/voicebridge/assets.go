@@ -53,6 +53,21 @@ type receipt struct {
 	Files    []installedFile `json:"files"`
 }
 
+var errChecksumMismatch = errors.New("file checksum did not match the release manifest")
+
+type downloadBody struct {
+	io.Reader
+	interrupted bool
+}
+
+func (b *downloadBody) Read(buffer []byte) (int, error) {
+	count, err := b.Reader.Read(buffer)
+	if err != nil && !errors.Is(err, io.EOF) {
+		b.interrupted = true
+	}
+	return count, err
+}
+
 func digestSHA256(data []byte) string {
 	digest := sha256.Sum256(data)
 	return fmt.Sprintf("sha256:%x", digest)
@@ -104,15 +119,20 @@ func prepareAssets(ctx context.Context, client *http.Client, root string, entrie
 	var mu sync.Mutex
 	var failures []error
 	queue := make(chan asset)
+	report := func(message string) {
+		mu.Lock()
+		fmt.Fprintln(progress, message)
+		mu.Unlock()
+	}
 	for range min(5, len(entries)) {
 		group.Add(1)
 		go func() {
 			defer group.Done()
 			for entry := range queue {
-				mu.Lock()
-				fmt.Fprintln(progress, "Preparing", entry.ID)
-				mu.Unlock()
-				if err := entry.prepare(ctx, client, root); err != nil {
+				report("Preparing " + entry.ID)
+				if err := entry.prepare(ctx, client, root, func(host string) {
+					report("Retrying " + entry.ID + " via " + host)
+				}); err != nil {
 					mu.Lock()
 					failures = append(failures, fmt.Errorf("%s: %w", entry.ID, err))
 					mu.Unlock()
@@ -128,23 +148,44 @@ func prepareAssets(ctx context.Context, client *http.Client, root string, entrie
 	return errors.Join(failures...)
 }
 
-func (a asset) prepare(ctx context.Context, client *http.Client, root string) error {
-	if !strings.HasPrefix(a.URL, "https://") {
-		return errors.New("dependency URL must use HTTPS")
-	}
+func (a asset) prepare(ctx context.Context, client *http.Client, root string, onFallback func(string)) error {
 	request, err := http.NewRequestWithContext(ctx, "GET", a.URL, nil)
 	if err != nil {
 		return err
 	}
+	if request.URL.Scheme != "https" || request.URL.Hostname() == "" || request.URL.User != nil {
+		return errors.New("dependency URL must use HTTPS without embedded credentials")
+	}
+	retry, err := a.download(client, request, root)
+	if err == nil || !retry || !strings.EqualFold(request.URL.Host, "huggingface.co") || ctx.Err() != nil {
+		return err
+	}
+
+	mirror := request.Clone(ctx)
+	mirror.URL.Host = "hf-mirror.com"
+	mirror.Host = mirror.URL.Host
+	onFallback(mirror.URL.Host)
+	if _, mirrorErr := a.download(client, mirror, root); mirrorErr != nil {
+		return errors.Join(
+			fmt.Errorf("%s: %w", request.URL.Host, err),
+			fmt.Errorf("%s: %w", mirror.URL.Host, mirrorErr),
+		)
+	}
+	return nil
+}
+
+func (a asset) download(client *http.Client, request *http.Request, root string) (retry bool, err error) {
 	response, err := client.Do(request)
 	if err != nil {
-		return err
+		return true, err
 	}
 	defer response.Body.Close()
 	if response.StatusCode != http.StatusOK {
-		return fmt.Errorf("download returned HTTP %d", response.StatusCode)
+		return true, fmt.Errorf("download returned HTTP %d", response.StatusCode)
 	}
-	return a.installVerified(root, response.Body)
+	body := &downloadBody{Reader: response.Body}
+	err = a.installVerified(root, body)
+	return body.interrupted || errors.Is(err, errChecksumMismatch), err
 }
 
 func (a asset) installVerified(root string, source io.Reader) error {
@@ -170,7 +211,7 @@ func (a asset) installVerified(root string, source io.Reader) error {
 		return err
 	}
 	if !strings.EqualFold(hex.EncodeToString(digest.Sum(nil)), want) {
-		return errors.New("file checksum did not match the release manifest")
+		return errChecksumMismatch
 	}
 	if _, err := file.Seek(0, io.SeekStart); err != nil {
 		return err
