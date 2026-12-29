@@ -10,20 +10,32 @@ const speakerToken = process.env.CAPTION_SPEAKER_TOKEN;
 const nonSpeechCue = /^(?:blank audio|no ?speech|no audio|inaudible(?: speech)?|silence|silent|paus(?:e[sd]?|ing)|(?:brief|short|long) pause|mumbl(?:e[sd]?|ing)|indistinct (?:speech|chatter)|(?:background )?(?:noise|music|applause|laughter|chatter)|laughing|clapping|breathing|coughing|sighing|thud(?:s|ding)?|rumbl(?:e[sd]?|ing)|typing(?: sounds?)?|(?:keyboard|mouse)(?: (?:typing|click(?:ing|s)?|clack(?:ing|s)?|sounds?|tapping))*|(?:暂停|停顿|静音|无语音|空白音频|背景噪音|含糊不清|听不清|嘟囔|隆隆(?:声)?|键盘敲击声|键盘卡吱吱作响|键盘咔哒声|打字声|鼠标点击声|音乐|掌声|笑声))[.!…]*$/iu;
 
 const annotation = /\[[^\]]*\]|\([^)]*\)|【[^】]*】|（[^）]*）|［[^］]*］|<\|[^<>]*\|>/gu;
+const asteriskAnnotation = /\*{1,2}([^*\r\n]+)\*{1,2}/gu;
+const soundAction = /^(?:clear(?:s|ed|ing)? (?:(?:his|her|their|my|the) )?throat|throat clear(?:ing|s)?|coughs|laughs|claps|sighs|breathes|mumbles|清嗓(?:子|声)?|清喉咙)[.!…]*$/iu;
 
 function isNonSpeechCue(text) {
-  return nonSpeechCue.test(text.trim().replace(/[_-]+/g, ' ').replace(/\s+/g, ' '));
+  const normalized = text.trim().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ');
+  return nonSpeechCue.test(normalized) || soundAction.test(normalized);
+}
+
+function removeAnnotations(text, erase) {
+  return text.replace(annotation, erase)
+    .replace(asteriskAnnotation, (value, cue) => isNonSpeechCue(cue) ? erase(value) : value);
 }
 
 export function stripNonSpeech(text) {
-  const cleaned = text.replace(annotation, ' ')
+  const cleaned = removeAnnotations(text, () => ' ')
     .replace(/[ \t]{2,}/g, ' ').replace(/\s+([,.!?，。！？])/gu, '$1').trim();
   return isNonSpeechCue(cleaned) || /^[\p{P}\p{S}\s]*$/u.test(cleaned) ? '' : cleaned;
 }
 
-function stripTimestampedAnnotations(chunks) {
+export function stripPreviewNonSpeech(text) {
+  return stripNonSpeech(text.replace(/(?:^|\s)\*{1,2}[^*\r\n]*$/u, ' '));
+}
+
+export function stripTimestampedAnnotations(chunks) {
   const text = chunks.map((chunk) => chunk.text).join('');
-  const masked = text.replace(annotation, (value) => ' '.repeat(value.length));
+  const masked = removeAnnotations(text, (value) => ' '.repeat(value.length));
   let offset = 0;
   return chunks.map((chunk) => {
     const start = offset;

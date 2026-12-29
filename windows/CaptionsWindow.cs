@@ -17,13 +17,14 @@ sealed partial class CaptionsWindow : Window
 {
     private static readonly (CaptureMode Mode, string Label)[] Modes =
     [
-        (CaptureMode.Everything, "All microphones and playback"),
+        (CaptureMode.AllPlayback, "All local apps and browser audio"),
         (CaptureMode.OneMicrophone, "One microphone"),
         (CaptureMode.AllMicrophones, "All microphones"),
-        (CaptureMode.OneApplication, "One playback app"),
-        (CaptureMode.AllApplications, "All playback apps"),
+        (CaptureMode.OneApplication, "One local app"),
+        (CaptureMode.AllApplications, "All local apps"),
         (CaptureMode.OneTab, "One browser tab"),
         (CaptureMode.AllBrowsers, "All browser audio"),
+        (CaptureMode.Everything, "All microphones and playback"),
     ];
     private static readonly (string Label, Media.Color Color)[] Backgrounds =
     [
@@ -37,7 +38,7 @@ sealed partial class CaptionsWindow : Window
         (CaptionWidth.Standard, 1060),
         (CaptionWidth.Wide, 1500),
     ];
-    private readonly Border surface = new() { Padding = new Thickness(10, 3, 10, 3) };
+    private readonly Border surface = new() { Padding = new Thickness(10, 3, 10, 3), CornerRadius = new CornerRadius(CaptionCornerRadius) };
     private readonly Media.SolidColorBrush backgroundBrush = new();
     private readonly StackPanel lyrics = new();
     private readonly ScrollViewer viewport = new()
@@ -63,8 +64,9 @@ sealed partial class CaptionsWindow : Window
     private Process? modelProcess;
     private Process? speakerProcess;
     private Uri? baseUri;
-    private CaptureMode Mode { get; set; } = CaptureMode.Everything;
+    private CaptureMode Mode { get; set; } = CaptureMode.AllPlayback;
     private string? selection;
+    private string? selectionLabel;
     private bool modelReady;
     private bool showTranslation = true;
     private bool distinguishSpeakers = true;
@@ -179,16 +181,16 @@ sealed partial class CaptionsWindow : Window
         surface.Child = viewport;
         surface.Background = backgroundBrush;
         var frame = new Grid { ContextMenu = contextMenu };
-        contextMenu.PlacementTarget = frame;
-        contextMenu.Placement = PlacementMode.Custom;
-        contextMenu.CustomPopupPlacementCallback = PlaceMenuAtSide;
-        frame.ContextMenuOpening += (_, _) => BuildMenu();
         frame.Children.Add(surface);
         frame.Children.Add(CreateResizeEdge(topEdge: true));
         frame.Children.Add(CreateResizeEdge(topEdge: false));
+        ConfigureCaptionChrome(frame);
         surface.MouseLeftButtonDown += (_, e) =>
         {
-            if (e.ButtonState == MouseButtonState.Pressed) DragMove();
+            if (e.ButtonState != MouseButtonState.Pressed) return;
+            sourceBadge.IsOpen = false;
+            DragMove();
+            SetCaptionHover(frame.IsMouseOver);
         };
         Content = frame;
         ApplyBackground();
@@ -229,6 +231,7 @@ sealed partial class CaptionsWindow : Window
         Wpf.Rect screen = default;
         edge.DragStarted += (_, _) =>
         {
+            sourceBadge.IsOpen = false;
             startTop = Top;
             startHeight = Height;
             startY = PointToScreen(Mouse.GetPosition(this)).Y;
@@ -242,7 +245,11 @@ sealed partial class CaptionsWindow : Window
             ResizeFromEdge(startTop, startHeight, delta, topEdge, screen);
             if (follow) FollowLatest();
         };
-        edge.DragCompleted += (_, _) => QueueSettingsSave();
+        edge.DragCompleted += (_, _) =>
+        {
+            SetCaptionHover(IsMouseOver);
+            QueueSettingsSave();
+        };
         return edge;
     }
 
@@ -276,13 +283,6 @@ sealed partial class CaptionsWindow : Window
         return item;
     }
 
-    private static CustomPopupPlacement[] PlaceMenuAtSide(Wpf.Size popup, Wpf.Size target, Wpf.Point offset) =>
-    [
-        new(new Wpf.Point(target.Width + offset.X, offset.Y), PopupPrimaryAxis.Vertical),
-        new(new Wpf.Point(-popup.Width + offset.X, offset.Y), PopupPrimaryAxis.Vertical),
-        new(new Wpf.Point(Math.Max(0, target.Width - popup.Width) + offset.X, offset.Y), PopupPrimaryAxis.Vertical),
-    ];
-
     private sealed class SideMenuItem : MenuItem
     {
         public override void OnApplyTemplate()
@@ -291,14 +291,21 @@ sealed partial class CaptionsWindow : Window
             if (GetTemplateChild("PART_Popup") is not Popup popup) return;
             popup.PlacementTarget = this;
             popup.Placement = PlacementMode.Custom;
-            popup.CustomPopupPlacementCallback = PlaceMenuAtSide;
+            popup.CustomPopupPlacementCallback = (size, target, offset) => PlaceMenuAtSide(this, size, target, offset);
         }
     }
 
     private void BuildMenu()
     {
         contextMenu.Items.Clear();
-        contextMenu.Items.Add(new MenuItem { Header = captureStatus, IsEnabled = false });
+        var status = new MenuItem
+        {
+            Header = new TextBlock { Text = captureStatus, MaxWidth = 248, TextTrimming = TextTrimming.CharacterEllipsis },
+            ToolTip = captureStatus,
+            IsEnabled = false,
+        };
+        ToolTipService.SetShowOnDisabled(status, true);
+        contextMenu.Items.Add(status);
         contextMenu.Items.Add(ActionItem(L("Start captions"), () => _ = StartCaptureAsync(), modelReady && session is null));
         contextMenu.Items.Add(ActionItem(L("Stop captions"), () => session?.StopCapture.Cancel(),
             session is not null && !session.StopCapture.IsCancellationRequested));
@@ -445,8 +452,10 @@ sealed partial class CaptionsWindow : Window
             Choice[] choices = AudioCapture.Choices(mode);
             foreach (var choice in choices)
             {
-                parent.Items.Add(ToggleItem(choice.Label, Mode == mode && selection == choice.Id,
-                    () => _ = SwitchSourceAsync(mode, choice.Id)));
+                var item = ToggleItem(choice.Label, Mode == mode && selection == choice.Id,
+                    () => _ = SwitchSourceAsync(mode, choice.Id, choice.Label));
+                if (mode == CaptureMode.OneApplication) AddApplicationIcon(item, choice);
+                parent.Items.Add(item);
             }
             if (choices.Length == 0) parent.Items.Add(new MenuItem
             {
@@ -460,12 +469,14 @@ sealed partial class CaptionsWindow : Window
         }
     }
 
-    private async Task SwitchSourceAsync(CaptureMode mode, string? source)
+    private async Task SwitchSourceAsync(CaptureMode mode, string? source, string? label = null)
     {
         if (mode == Mode && selection == source && session is not null) return;
         var change = ++sourceSwitch;
         Mode = mode;
         selection = source;
+        selectionLabel = label;
+        UpdateSourceBadge();
         if (session is CaptureSession current)
         {
             current.StopCapture.Cancel();
@@ -724,6 +735,7 @@ sealed partial class CaptionsWindow : Window
 
     private void OnClosing(object? sender, CancelEventArgs args)
     {
+        sourceBadge.IsOpen = false;
         saveTimer.Stop();
         if (opened) SaveSettings();
         shutdown.Cancel();
@@ -763,10 +775,12 @@ sealed partial class CaptionsWindow : Window
         if (contextMenu.Items[^2] is not MenuItem { Header: "Save transcript…", IsEnabled: false })
             throw new InvalidOperationException("Saving must be unavailable before any captions arrive.");
         if (contextMenu.PlacementTarget != Content || contextMenu.Placement != PlacementMode.Custom ||
-            contextMenu.CustomPopupPlacementCallback is not { } placeMenu ||
-            !placeMenu(new Wpf.Size(200, 100), new Wpf.Size(800, 100), new Wpf.Point())
-                .Select(place => place.Point.X).SequenceEqual([800.0, -200.0, 600.0]))
+            ContextMenuService.GetPlacement((Grid)Content) != PlacementMode.Custom ||
+            MenuOffset(200, 800, -300, 1050, 0) != 800 ||
+            MenuOffset(200, 800, -300, 960, 0) != -200 ||
+            MenuOffset(200, 800, -24, 960, 0) != 760)
             throw new InvalidOperationException("The menu does not prefer the right edge and fall back to the left edge.");
+        CheckCaptionChrome();
         if (CheckedWidthLabel() != "Standard")
             throw new InvalidOperationException("The default width preset was not checked.");
         foreach (var option in Widths)
@@ -881,7 +895,7 @@ sealed partial class CaptionsWindow : Window
         if (File.ReadAllText(transcriptPath, Encoding.UTF8) != expectedText)
             throw new InvalidOperationException("The saved transcript did not include the current English and hidden Chinese text.");
         Close();
-        return "floating lyrics UI: bilingual menus, side placement, checked widths, UTF-8 export, transparency and draggable heights passed";
+        return "floating lyrics UI: rounded corners, hover controls, source menus, side placement, UTF-8 export and draggable heights passed";
     }
 
     private void CheckDisplayModeMenu(bool fullText)

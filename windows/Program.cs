@@ -73,7 +73,7 @@ static class Program
                 results.Add($"microphone choices: {AudioCapture.Choices(CaptureMode.OneMicrophone).Length}");
                 results.Add($"application choices: {AudioCapture.Choices(CaptureMode.OneApplication).Length}");
                 await using var capture = new AudioCapture();
-                await capture.RefreshAsync(CaptureMode.Everything, null, CancellationToken.None);
+                await capture.RefreshAsync(CaptureMode.AllPlayback, null, CancellationToken.None);
                 await Task.Delay(250);
                 results.Add($"WASAPI default: {capture.InputCount} opened, {capture.FailedCount} failed");
                 results.AddRange(capture.Failures);

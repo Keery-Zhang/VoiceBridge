@@ -7,10 +7,11 @@ sealed partial class CaptionsWindow
     private static readonly IReadOnlyDictionary<string, string> Chinese = new Dictionary<string, string>
     {
         ["All microphones and playback"] = "全部麦克风和播放音源",
+        ["All local apps and browser audio"] = "全部本地软件和全部网页",
         ["One microphone"] = "单个麦克风",
         ["All microphones"] = "全部麦克风",
-        ["One playback app"] = "单个本地播放软件",
-        ["All playback apps"] = "全部本地播放软件",
+        ["One local app"] = "单个本地软件",
+        ["All local apps"] = "全部本地软件",
         ["One browser tab"] = "单个网页标签页",
         ["All browser audio"] = "全部网页（浏览器音频）",
         ["Black"] = "黑色",
@@ -20,6 +21,7 @@ sealed partial class CaptionsWindow
         ["Start captions"] = "开始字幕",
         ["Stop captions"] = "停止字幕",
         ["Audio source"] = "音源",
+        ["Audio source · {0}"] = "音源 · {0}",
         ["Finding audio sources…"] = "正在查找音源…",
         ["Show translation"] = "显示译文",
         ["Distinguish speakers"] = "区分说话人",
@@ -73,6 +75,7 @@ sealed partial class CaptionsWindow
     private void SetLanguage(string value)
     {
         language = value == "zh-CN" ? "zh-CN" : "en";
+        UpdateSourceBadge();
         QueueSettingsSave();
     }
 }

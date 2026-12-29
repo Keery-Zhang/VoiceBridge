@@ -6,9 +6,9 @@ using NAudio.Wave.SampleProviders;
 
 namespace LiveCaptions;
 
-enum CaptureMode { Everything, OneMicrophone, AllMicrophones, OneApplication, AllApplications, OneTab, AllBrowsers }
+enum CaptureMode { AllPlayback, Everything, OneMicrophone, AllMicrophones, OneApplication, AllApplications, OneTab, AllBrowsers }
 
-sealed record Choice(string Id, string Label)
+sealed record Choice(string Id, string Label, uint? ProcessId = null)
 {
     public override string ToString() => Label;
 }
@@ -61,10 +61,9 @@ sealed class AudioCapture : IAsyncDisposable
         if (mode != CaptureMode.OneApplication) return [];
         return ProcessSources(devices)
             .Where(item => !BrowserNames.Contains(item.Name))
-            .Select(item => item.Name)
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .Order(StringComparer.CurrentCultureIgnoreCase)
-            .Select(name => new Choice(name, name + ".exe"))
+            .GroupBy(item => item.Name, StringComparer.OrdinalIgnoreCase)
+            .OrderBy(group => group.Key, StringComparer.CurrentCultureIgnoreCase)
+            .Select(group => new Choice(group.Key, group.Key + ".exe", group.First().Pid))
             .ToArray();
     }
 
@@ -109,7 +108,7 @@ sealed class AudioCapture : IAsyncDisposable
         var result = new List<Source>();
         if (mode is CaptureMode.Everything or CaptureMode.OneMicrophone or CaptureMode.AllMicrophones)
             AddDevices(devices, DataFlow.Capture, mode == CaptureMode.OneMicrophone ? selection : null, result);
-        if (mode == CaptureMode.Everything)
+        if (mode is CaptureMode.AllPlayback or CaptureMode.Everything)
             AddDevices(devices, DataFlow.Render, null, result);
         if (mode is CaptureMode.OneApplication or CaptureMode.AllApplications or CaptureMode.AllBrowsers)
         {
