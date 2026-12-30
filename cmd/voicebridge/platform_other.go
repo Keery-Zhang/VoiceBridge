@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 )
 
-func beginWindowLaunch() (func(), error) { return func() {}, nil }
+func beginWindowLaunch() (*os.File, bool, error) { return nil, false, nil }
 
 func lockPreparation(root string) (func(), error) {
 	name := filepath.Join(root, ".voicebridge.prepare.lock")
@@ -24,6 +24,6 @@ func lockPreparation(root string) (func(), error) {
 func showPreparation() io.Writer { return os.Stderr }
 func showFailure(err error)      { fmt.Fprintln(os.Stderr, err) }
 
-func launchApplication(string, []string, bool) error {
+func launchApplication(string, []string, bool, *os.File) error {
 	return errors.New("the Windows launcher cannot start the app on this platform")
 }
