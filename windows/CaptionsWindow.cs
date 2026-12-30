@@ -211,17 +211,24 @@ sealed partial class CaptionsWindow : Window
         Closing += OnClosing;
     }
 
-    internal void Reveal()
+    private long nextRevealTime;
+
+    internal bool Reveal()
     {
-        if (shutdown.IsCancellationRequested) return;
+        if (shutdown.IsCancellationRequested || !IsLoaded) return false;
+        long now = Environment.TickCount64;
+        if (now < nextRevealTime && IsVisible && WindowState != WindowState.Minimized) return true;
+        nextRevealTime = now + 250;
+
         if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
         if (!IsVisible) Show();
-        if (Activate()) return;
+        if (Activate()) return true;
 
         // When Windows does not grant foreground focus, raise just this window in its own Z-order band.
         bool wasTopmost = Topmost;
         Topmost = !wasTopmost;
         Topmost = wasTopmost;
+        return true;
     }
 
     private Thumb CreateResizeEdge(bool topEdge)

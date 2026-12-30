@@ -46,12 +46,16 @@ func run() error {
 		fmt.Println(version)
 		return nil
 	}
+	var windowLease *os.File
 	if !*prepareOnly && *selfTest == "" {
-		finish, err := beginWindowLaunch()
-		if err != nil || finish == nil {
+		lease, activated, err := beginWindowLaunch()
+		if err != nil || activated {
 			return err
 		}
-		defer finish()
+		windowLease = lease
+		if windowLease != nil {
+			defer windowLease.Close()
+		}
 	}
 	useProfile := *root == ""
 	if useProfile {
@@ -128,7 +132,7 @@ func run() error {
 		}
 		args = append(args, "--self-test", output)
 	}
-	return launchApplication(base, args, *selfTest != "")
+	return launchApplication(base, args, *selfTest != "", windowLease)
 }
 
 func dependencyClient() *http.Client {
